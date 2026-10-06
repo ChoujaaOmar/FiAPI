@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
-const { connectMongoDB } = require("../config/dbConnection");
 
-await connectMongoDB();
 const idempotencySchema = new mongoose.Schema({
     idem: { type: String, required: true, unique: true, index: true },
     status: {
@@ -15,5 +13,6 @@ const idempotencySchema = new mongoose.Schema({
     },
     createdAt: { type: Date, default: Date.now, expires: 86400 },
 });
+const idempotencyKey = mongoose.model("idempotencyKey", idempotencySchema);
 
-module.exports = idempotencySchema;
+module.exports = idempotencyKey;

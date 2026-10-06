@@ -1,10 +1,8 @@
 const mongoose = require("mongoose");
 const ApiError = require("../utils/ApiError");
-const idempotencySchema = require("../schema/mongoSchema");
+const idempotencyKey = require("../schemas/mongoSchema");
 const send = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
-
-const idempotencyKey = mongoose.model("idempotencyKey", idempotencySchema);
 
 const idempotencyMiddleware = asyncHandler(async (req, res, next) => {
     const idem = req.headers["idempotency-key"];
@@ -18,15 +16,18 @@ const idempotencyMiddleware = asyncHandler(async (req, res, next) => {
         const result = await idempotencyKey.findOneAndUpdate(
             { idem },
             { $setOnInsert: { idem, status: "processing" } },
-            { upsert: true, new: true, includeResultMetadata: true, session },
+            {
+                upsert: true,
+                returnDocument: "after",
+                includeResultMetadata: true,
+                session,
+            },
         );
 
         const { status, response } = result.value;
         const isNew = !!result.lastErrorObject.upserted;
 
         if (!isNew) {
-            await session.abortTransaction();
-            session.endSession();
             if (status !== "processing") {
                 send(res, {
                     status: 409,
@@ -39,6 +40,8 @@ const idempotencyMiddleware = asyncHandler(async (req, res, next) => {
                     data: response.body,
                 });
             }
+            await session.abortTransaction();
+            session.endSession();
         }
 
         req.mongoSession = session;

@@ -26,13 +26,13 @@
     "helmet": "^8.2.0",
     "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.7.3",
+    "mongoose": "^9.10.4",
     "morgan": "^1.11.0",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "passport-local-mongoose": "^9.1.0",
-    "pg": "^8.22.0",
+    "pg": "^8.23.1",
     "zod": "^4.6.5"
   }
 }
