@@ -33,6 +33,7 @@
     "passport-local": "^1.0.0",
     "passport-local-mongoose": "^9.1.0",
     "pg": "^8.23.1",
+    "redis": "^6.3.0",
     "zod": "^4.6.5"
   }
 }

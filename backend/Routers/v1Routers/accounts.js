@@ -1,0 +1,10 @@
+const express = require("express");
+const accountsController = require("../../controllers/accountsController")
+const authenticate = require("../../middlewares/authenticate");
+
+const router = express.Router();
+
+
+router.post("/", authenticate, accountsController.createAccount);
+
+module.exports = router;

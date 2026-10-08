@@ -2,10 +2,10 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { query } = require("../config/dbConnections");
 const send = require("../utils/response");
-const aysncHandler = require("../utils/asyncHandler");
+const asyncHandler = require("../utils/asyncHandler");
 const ApiError = require("../utils/ApiError");
 
-const register = aysncHandler(async (req, res, next) => {
+const register = asyncHandler(async (req, res, next) => {
     const { full_name, email, cin, password } = req.body;
 
     const saltRounds = 10;
@@ -24,9 +24,10 @@ const register = aysncHandler(async (req, res, next) => {
     });
 });
 
-const login = aysncHandler(async (req, res, next) => {
+const login = asyncHandler(async (req, res, next) => {
     const { email, password } = req.body;
 
+    console.log("I'm in the atuhcontroller login :  " , req.body)
     const result = await query("SELECT * FROM users WHERE email = $1", [email]);
     const user = result.rows[0];
 
@@ -34,6 +35,7 @@ const login = aysncHandler(async (req, res, next) => {
     if (!isMatch) {
         throw new ApiError(401, "Invalide Credentials!", "INVALIDE_FIELDS")
     }
+
 
     const token = jwt.sign(
         { user_id: user.user_id, email: user.email },

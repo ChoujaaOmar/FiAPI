@@ -1,7 +1,6 @@
 const { query } = require("../config/dbConnections");
 const send = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
-const errorHandler = require("../middlewares/errorHandler");
 const ApiError = require("../utils/ApiError");
 const getUser = asyncHandler(async (req, res, next) => {
     let user = req.user;
