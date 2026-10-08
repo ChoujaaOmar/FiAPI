@@ -6,7 +6,7 @@ const v1Routers = require("./Routers/v1");
 const errorHandler = require("./middlewares/errorHandler");
 const {connectDBs} = require("./config/dbConnections");
 
-connectDBs(); // Connect to both MongoDB and PostgreSQL
+connectDBs(); 
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
