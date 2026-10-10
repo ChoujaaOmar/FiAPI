@@ -1,13 +1,13 @@
 const bcrypt = require("bcrypt");
 const { query } = require("../config/dbConnections");
-
+const asyncHandler = require("../utils/asyncHandler");
 const send = require("../utils/response");
 
-const createAccount = async (req, res, next) => {
+const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
     const { pin, account_number } = req.body;
     const pin_hash = await bcrypt.hash(pin, 10);
-    
+
     const balance = user?.balance || 0;
     const results = await query(
         "INSERT INTO accounts (account_number, owner_id, pin_hash, balance) VALUES ($1, $2, $3, $4) RETURNING  acc_id",
@@ -16,18 +16,42 @@ const createAccount = async (req, res, next) => {
 
     const account = results.rows[0];
 
-    const resultsUser = await query("UPDATE users SET num_accounts=num_accounts+1 WHERE user_id=$1 RETURNING num_accounts", [user.user_id]);
+    const resultsUser = await query(
+        "UPDATE users SET num_accounts=num_accounts+1 WHERE user_id=$1 RETURNING num_accounts",
+        [user.user_id],
+    );
     return send(res, {
-        status: 200,
+        status: 201,
         message: `Successfully created the account ${account.account_number}`,
         data: {
+            acc_id: account.acc_id,
             account_number: account_number,
             balance: balance,
             status: "ACTIVE",
-            user_id: user.user_id,
-            num_accounts: resultsUser.rows[0].num_accounts,
         },
     });
-};
+});
 
-module.exports = { createAccount };
+const getAccount = asyncHandler(async (req, res, next) => {
+    const { acc_id } = req.params;
+    const user = req.user;
+
+    const results = await query(
+        "SELECT account_number, balance, status FROM accounts WHERE acc_id=$1 AND owner_id=$2",
+        [acc_id, user.user_id],
+    );
+
+    const account = results.rows[0];
+
+    return send(res, {
+        status: 200,
+        data: {
+            account_number: account.account_number,
+            balance: account.balance,
+            status: account.status,
+            owner: user.full_name,
+        },
+    });
+});
+
+module.exports = { createAccount, getAccount };
