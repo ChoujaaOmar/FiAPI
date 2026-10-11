@@ -5,10 +5,9 @@ const send = require("../utils/response");
 
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
-    const { pin, account_number } = req.body;
+    const { pin, account_number, balance = 0 } = req.body;
     const pin_hash = await bcrypt.hash(pin, 10);
 
-    const balance = user?.balance || 0;
     const results = await query(
         "INSERT INTO accounts (account_number, owner_id, pin_hash, balance) VALUES ($1, $2, $3, $4) RETURNING  acc_id",
         [account_number, user.user_id, pin_hash, balance],
@@ -54,4 +53,19 @@ const getAccount = asyncHandler(async (req, res, next) => {
     });
 });
 
-module.exports = { createAccount, getAccount };
+const setStatus = asyncHandler(async (req, res, next) => {
+    const { status } = req.query;
+    const { acc_id } = req.params;
+    const {user_id : owner_id} = req.user;
+
+
+    await query("UPDATE accounts SET status=$1 WHERE acc_id=$2 AND owner_id=$3", [
+        status,
+        acc_id,
+        owner_id
+    ]);
+
+    return send(res, { status: 200, data: { acc_id, status } });
+});
+
+module.exports = { createAccount, getAccount, setStatus };

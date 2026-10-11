@@ -6,6 +6,7 @@ const router = express.Router();
 
 
 router.post("/", authenticate, accountsController.createAccount);
-router.get("/:acc_id", authenticate, accountsController.getAccount)
+router.get("/:acc_id", authenticate, accountsController.getAccount);
+router.patch("/:acc_id", authenticate, accountsController.setStatus)
 
 module.exports = router;
