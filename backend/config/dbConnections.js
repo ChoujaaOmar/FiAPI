@@ -1,16 +1,16 @@
 const { Pool } = require("pg");
-const { createClient } = require("redis");
+// const { createClient } = require("redis");
 
-const redisClient = createClient({
-    url: "redis://127.0.0.1:6379",
-});
+// const redisClient = createClient({
+//     url: "redis://127.0.0.1:6379",
+// });
 
-redisClient.on("connect", () =>
-    console.log("Successfully connected to Memurai (Redis)!"),
-);
-redisClient.on("error", (err) =>
-    console.error("Memurai Connection Error:", err),
-);
+// redisClient.on("connect", () =>
+//     console.log("Successfully connected to Memurai (Redis)!"),
+// );
+// redisClient.on("error", (err) =>
+//     console.error("Memurai Connection Error:", err),
+// );
 
 
 const pool = new Pool({
@@ -30,7 +30,7 @@ const connectDBs = async () => {
         );
         pgClient.release(); 
 
-        await redisClient.connect();
+        // await redisClient.connect();
 
         
     } catch (err) {
@@ -41,7 +41,7 @@ const connectDBs = async () => {
 
 module.exports = {
     connectDBs,
-    redisClient,
+    // redisClient,
     query: (text, params) => pool.query(text, params),
     pool,
 };

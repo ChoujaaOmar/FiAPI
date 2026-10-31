@@ -9,7 +9,11 @@ const getUser = asyncHandler(async (req, res, next) => {
         "SELECT full_name, cin ,num_accounts FROM users WHERE email=$1 AND user_id=$2 AND is_active=$3",
         [user.email, user.user_id, true],
     );
-    user = { user_id: user.user_id, email: user.email, ...results.rows[0] };
+    const accounts = await query(
+        "SELECT account_number, acc_id FROM accounts WHERE owner_id=$1",
+        [user.user_id],
+    );
+    user = { user_id: user.user_id, email: user.email, ...results.rows[0], accounts: accounts.rows };
 
     if (user) {
         return send(res, {

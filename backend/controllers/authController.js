@@ -27,15 +27,17 @@ const register = asyncHandler(async (req, res, next) => {
 const login = asyncHandler(async (req, res, next) => {
     const { email, password } = req.body;
 
-    console.log("I'm in the atuhcontroller login :  " , req.body)
+    console.log("I'm in the atuhcontroller login :  ", req.body);
     const result = await query("SELECT * FROM users WHERE email = $1", [email]);
     const user = result.rows[0];
 
-    const isMatch = user? await bcrypt.compare(password, user.password_hash) : false;
+    const isMatch = user
+        ? await bcrypt.compare(password, user.password_hash)
+        : false;
     if (!isMatch) {
-        throw new ApiError(401, "Invalide Credentials!", "INVALIDE_FIELDS")
+        throw new ApiError(401, "Invalide Credentials!", "INVALIDE_FIELDS");
     }
-
+  
 
     const token = jwt.sign(
         { user_id: user.user_id, email: user.email, full_name: user.full_name },
@@ -45,7 +47,9 @@ const login = asyncHandler(async (req, res, next) => {
 
     return send(res, {
         status: 200,
-        data: { token },
+        data: {
+            token,
+        },
         message: "seccussfully login!",
     });
 });
