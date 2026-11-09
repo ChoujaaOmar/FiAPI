@@ -6,7 +6,7 @@ const bycrpt = require("bcrypt")
 const getUser = asyncHandler(async (req, res, next) => {
     let user = req.user;
     const results = await query(
-        "SELECT full_name, cin ,num_accounts FROM users WHERE email=$1 AND user_id=$2 AND is_active=$3",
+        "SELECT full_name, cin ,num_accounts, is_active FROM users WHERE email=$1 AND user_id=$2 AND is_active=$3",
         [user.email, user.user_id, true],
     );
     const accounts = await query(
