@@ -27,7 +27,7 @@ const register = asyncHandler(async (req, res, next) => {
 const login = asyncHandler(async (req, res, next) => {
     const { email, password } = req.body;
 
-    console.log("I'm in the atuhcontroller login :  ", req.body);
+  
     const result = await query("SELECT * FROM users WHERE email = $1", [email]);
     const user = result.rows[0];
 

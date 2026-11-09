@@ -34,7 +34,7 @@ const connectDBs = async () => {
 
         
     } catch (err) {
-        console.error(`Database connection error: ${err.message}`);
+        console.log(`Database  error: ${err}`);
         process.exit(1);
     }
 };

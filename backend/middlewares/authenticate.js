@@ -7,7 +7,7 @@ const authenticate = asyncHandler((req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        console.log(authHeader);
+       
         throw new ApiError(
             401,
             "Access token is missing or invalid!",

@@ -40,7 +40,6 @@ const deposit = asyncHandler(async (req, res, next) => {
         });
     } catch (e) {
         await pgClient.query("ROLLBACK");
-        console.log(e);
         throw new ApiError(500, "Deposit transaction failed");
     } finally {
         pgClient.release();
@@ -50,11 +49,12 @@ const deposit = asyncHandler(async (req, res, next) => {
 const withdrawal = asyncHandler(async (req, res, next) => {
     const user = req.user;
     const { acc_id, amount, pin = "" } = req.body;
-
+    
     const results = await query(
         "SELECT pin_hash, status FROM accounts WHERE acc_id=$1",
         [acc_id],
     );
+
 
     if (results.rows[0].status !== "ACTIVE") {
         throw new ApiError(401, "Active the account first!");
@@ -73,6 +73,9 @@ const withdrawal = asyncHandler(async (req, res, next) => {
             "UPDATE accounts SET balance= balance - $1 WHERE acc_id=$2 AND owner_id=$3 AND balance >= $1 RETURNING balance",
             [amount, acc_id, user.user_id],
         );
+        if( results.rowCount === 0){
+            throw new ApiError(500, "Server Error!")
+        }
 
         await pgClient.query(
             "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
@@ -94,4 +97,48 @@ const withdrawal = asyncHandler(async (req, res, next) => {
     }
 });
 
-module.exports = { deposit, withdrawal };
+const transfer = asyncHandler(async (req, res, next) => {
+    const user = req.user;
+    const { from_account_id, to_account_number, amount, pin } = req.body;
+
+    const client = await pool.connect();
+    try {
+        await client.query("BEGIN");
+
+        let results1 = await client.query(
+            "UPDATE accounts SET balance= balance - $1 WHERE acc_id=$2 AND owner_id=$3 AND balance >= $1 RETURNING balance",
+            [amount, from_account_id, user.user_id],
+        );
+        if(results1.rowCount === 0){
+            throw new ApiError(500, "There's no enough money.")
+        }
+        const { balance: balance1 } = results1.rows[0];
+        let results2 = await client.query(
+            "UPDATE accounts SET balance= balance + $1 WHERE account_number=$2 RETURNING balance, acc_id",
+            [amount, to_account_number],
+        );
+        const reuslts3 = await client.query(
+            "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4) RETURNING tran_id",
+            [from_account_id, results2.rows[0].acc_id, "TRANSFER", amount],
+        );
+
+        await client.query("COMMIT");
+
+        return send(res, {
+            status: 200,
+            message: "transfer transaction successful",
+            data: {
+                transfer_id: reuslts3.rows[0].tran_id,
+                new_balance: balance1,
+            },
+        });
+    } catch (e) {
+       
+        await client.query("ROLLBACK");
+        throw new ApiError(500, "Transfer transaction failed");
+    } finally {
+        client.release();
+    }
+});
+
+module.exports = { deposit, withdrawal, transfer };
