@@ -1,9 +1,8 @@
 const { query } = require("../config/dbConnections");
-const send = require("../utils/response");
+const send = require("../utils/Send");
 const asyncHandler = require("../middlewares/asyncHandler.middleware");
 const ApiError = require("../utils/ApiError");
 const bycrpt = require("bcrypt");
-
 
 const getUser = async (user) => {
     const userData = await query(
@@ -14,17 +13,15 @@ const getUser = async (user) => {
         "SELECT account_number, acc_id FROM accounts WHERE owner_id=$1",
         [user.user_id],
     );
-    if (results.rows[0]) {
+    if (userData.rows[0]) {
         return {
             user_id: user.user_id,
             email: user.email,
-            ...results.rows[0],
-            accounts: accounts.rows,
+            ...userData.rows[0],
+            accounts: accountData.rows,
         };
     }
     throw new ApiError(404, "User Not Found!", "NOT_FOUND");
 };
 
-
-
-module.exports = {getUser}
+module.exports = { getUser };

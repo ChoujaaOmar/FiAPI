@@ -1,5 +1,5 @@
 const { query } = require("../config/dbConnections");
-const send = require("../utils/response");
+const Send = require("../utils/Send");
 const asyncHandler = require("../middlewares/asyncHandler.middleware");
 const ApiError = require("../utils/ApiError");
 const bycrpt = require("bcrypt");
@@ -8,12 +8,8 @@ const service = require("../services/users.service");
 const getUser = asyncHandler(async (req, res, next) => {
     let user = req.user;
 
-    const data = await service.getUser(user);
-    return send(res, {
-        status: 200,
-        data: user,
-        message: "here is your information!",
-    });
+    const userInfo = await service.getUser(user);
+    return Send.res(res, {status: 200, data: userInfo, message: "Here is your information!"})
 });
 
 const deleteUser = asyncHandler(async (req, res, next) => {

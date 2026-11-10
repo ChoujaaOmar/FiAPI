@@ -6,7 +6,7 @@ const errorHandler = (err, req, res, next) =>{
         success: false,
         message: err.message || "Internal Server Error!",
         code: err.code || "INTERNAL_ERROR",
-        details: err.details || undefined,
+        details: err.details || [],
     }
 
     })
