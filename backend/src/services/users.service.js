@@ -1,6 +1,4 @@
 const { query } = require("../config/dbConnections");
-const send = require("../utils/Send");
-const asyncHandler = require("../middlewares/asyncHandler.middleware");
 const ApiError = require("../utils/ApiError");
 const bycrpt = require("bcrypt");
 
@@ -24,4 +22,26 @@ const getUser = async (user) => {
     throw new ApiError(404, "User Not Found!", "NOT_FOUND");
 };
 
-module.exports = { getUser };
+const deleteUser = async (user, password) => {
+    let result = await query(
+        "SELECT password_hash FROM users WHERE user_id=$1 ",
+        [user.user_id],
+    );
+
+    const isValide = await bycrpt.compare(
+        password,
+        result.rows[0].password_hash,
+    );
+
+    if (!isValide) {
+        throw new ApiError(401, "Unauthorized!");
+    }
+    result = await query("DELEETE FROM users WHERE user_id=$2", [user.user_id]);
+
+    if (result.affictedRows === 0) {
+        throw new ApiError(404, "User not Found");
+    }
+    return true;
+};
+
+module.exports = { getUser, deleteUser };
