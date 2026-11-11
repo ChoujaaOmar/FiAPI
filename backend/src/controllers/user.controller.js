@@ -1,7 +1,7 @@
 const Send = require("../utils/Send");
 const asyncHandler = require("../middlewares/asyncHandler.middleware");
 
-const service = require("../services/users.service");
+const service = require("../services/user.service");
 
 
 

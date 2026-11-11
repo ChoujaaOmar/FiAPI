@@ -1,14 +1,11 @@
 const bcrypt = require("bcrypt");
-const ApiError = require("../utils/ApiError")
+const ApiError = require("../utils/ApiError");
 const { query, pool } = require("../config/dbConnections");
 const asyncHandler = require("../utils/asyncHandler");
 const send = require("../utils/response");
 
-const createAccount = asyncHandler(async (req, res, next) => {
-    const user = req.user;
-    const { pin, account_number, balance = 0 } = req.body;
+const createAccount = async (user, pin, account_number, balance) => {
     const pin_hash = await bcrypt.hash(pin, 10);
-
     const client = await pool.connect();
     try {
         client.query("BEGIN");
@@ -31,58 +28,37 @@ const createAccount = asyncHandler(async (req, res, next) => {
         );
 
         await client.query("COMMIT");
-        return send(res, {
-            status: 201,
-            message: `Successfully created the account ${account.account_number}`,
-            data: {
-                acc_id: account.acc_id,
-                account_number: account_number,
-                balance: balance,
-                status: "ACTIVE",
-            },
-        });
+        const data = {
+            acc_id: account.acc_id,
+            account_number: account_number,
+            balance: balance,
+            status: "ACTIVE",
+        };
+        return data;
     } catch (e) {
         await client.query("ROLLBACK");
-
         throw new ApiError(500, "failed to create the account!");
     } finally {
         client.release();
     }
-});
+};
 
-const getAccount = asyncHandler(async (req, res, next) => {
-    const { acc_id } = req.params;
-    const user = req.user;
-
+const getAccount = async (user, acc_id) => {
     const results = await query(
         "SELECT account_number, balance, status FROM accounts WHERE acc_id=$1 AND owner_id=$2",
         [acc_id, user.user_id],
     );
 
     const account = results.rows[0];
+    const data = {
+        account_number: account.account_number,
+        balance: account.balance,
+        status: account.status,
+        owner: user.full_name,
+    };
+    return data;
+};
 
-    return send(res, {
-        status: 200,
-        data: {
-            account_number: account.account_number,
-            balance: account.balance,
-            status: account.status,
-            owner: user.full_name,
-        },
-    });
-});
 
-const setStatus = asyncHandler(async (req, res, next) => {
-    const { status } = req.query;
-    const { acc_id } = req.params;
-    const { user_id: owner_id } = req.user;
 
-    await query(
-        "UPDATE accounts SET status=$1 WHERE acc_id=$2 AND owner_id=$3",
-        [status, acc_id, owner_id],
-    );
-
-    return send(res, { status: 200, data: { acc_id, status } });
-});
-
-module.exports = { createAccount, getAccount, setStatus };
+module.exports = { createAccount, getAccount };
