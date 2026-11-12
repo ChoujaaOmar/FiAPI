@@ -54,4 +54,4 @@ const deleteUser = asyncHandler(async (req, res, next) => {
     });
 });
 
-export default { getUser, deleteUser , register, login};
+export  { getUser, deleteUser , register, login};

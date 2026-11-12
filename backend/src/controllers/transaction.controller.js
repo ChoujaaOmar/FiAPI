@@ -45,4 +45,4 @@ const transfer = asyncHandler(async (req, res, next) => {
     });
 });
 
-export default { deposit, withdraw, transfer };
+export  { deposit, withdraw, transfer };
