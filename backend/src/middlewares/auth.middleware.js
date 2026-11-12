@@ -1,13 +1,11 @@
-// middleware/authenticate.js
-const jwt = require("jsonwebtoken");
-const send = require("../utils/response");
-const asyncHandler = require("../utils/asyncHandler");
-const ApiError = require("../utils/ApiError");
+import jwt from "jsonwebtoken";
+import asyncHandler from "./asyncHandler.middleware.js";
+import ApiError from "../utils/ApiError.js";
+
 const authenticate = asyncHandler((req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-       
         throw new ApiError(
             401,
             "Access token is missing or invalid!",
@@ -22,4 +20,4 @@ const authenticate = asyncHandler((req, res, next) => {
     return next();
 });
 
-module.exports = authenticate;
+export default authenticate;

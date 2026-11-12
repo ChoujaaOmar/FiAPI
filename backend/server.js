@@ -1,19 +1,9 @@
-require("dotenv").config();
-const express = require("express");
+import app from "./app.js"
 
-const app = express();
-const v1Routers = require("./Routers/v1");
-const errorHandler = require("./middlewares/errorHandler");
-const {connectDBs} = require("./config/dbConnections");
 
-connectDBs(); 
+import { connect } from "./src/config/postgres.config.js"
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-
-app.use("/api/v1", v1Routers);
-
-app.use(errorHandler);
+await connect();
 
 app.listen(3000, () => {
     console.log(`hi I'm listening`);

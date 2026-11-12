@@ -4,9 +4,8 @@ class ApiError extends Error {
         this.statusCode = statusCode;
         this.code = code
         this.details= details
-   
     }
 }
 
 
-module.exports = ApiError
+export default ApiError
