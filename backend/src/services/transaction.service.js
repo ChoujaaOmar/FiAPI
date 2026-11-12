@@ -1,6 +1,5 @@
-const { pool, query } = require("../config/dbConnections");
+const { pool } = require("../config/postgres.config");
 const ApiError = require("../utils/ApiError");
-const bcrypt = require("bcrypt");
 const { verifyPin } = require("../utils/verifications");
 
 const deposit = async (user=null, acc_id = null, amount = 0, pin = "") => {

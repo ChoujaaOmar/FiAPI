@@ -1,7 +1,5 @@
-// middleware/authenticate.js
 const jwt = require("jsonwebtoken");
-const send = require("../utils/response");
-const asyncHandler = require("../utils/asyncHandler");
+const asyncHandler = require("./asyncHandler.middleware");
 const ApiError = require("../utils/ApiError");
 const authenticate = asyncHandler((req, res, next) => {
     const authHeader = req.headers.authorization;

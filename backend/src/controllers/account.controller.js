@@ -1,4 +1,4 @@
-const asyncHandler = require("../utils/asyncHandler");
+const asyncHandler = require("../middlewares/asyncHandler.middleware")
 const Send = require("../utils/Send");
 const accountService = require("../services/account.service");
 const createAccount = asyncHandler(async (req, res, next) => {

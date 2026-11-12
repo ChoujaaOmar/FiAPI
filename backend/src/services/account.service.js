@@ -1,8 +1,6 @@
 const bcrypt = require("bcrypt");
 const ApiError = require("../utils/ApiError");
-const { query, pool } = require("../config/dbConnections");
-const asyncHandler = require("../utils/asyncHandler");
-const send = require("../utils/response");
+const { query, pool } = require("../config/postgres.config");
 
 const createAccount = async (user, pin, account_number, balance) => {
     const pin_hash = await bcrypt.hash(pin, 10);

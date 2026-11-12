@@ -1,4 +1,4 @@
-const { query } = require("../config/dbConnections");
+const { query } = require("../config/postgres.config");
 const ApiError = require("../utils/ApiError");
 const bcrypt = require("bcrypt");
 
