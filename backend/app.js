@@ -10,7 +10,17 @@ app.use(express.json());
 
 app.use("/api/v1", v1Routers);
 
+const { connect } = require("./src/config/postgres.config");
+
+await connect();
+
+
 app.use(errorHandler);
+
+
+app.listen(3000, () => {
+    console.log(`hi I'm listening`);
+});
 
 
 module.exports = app

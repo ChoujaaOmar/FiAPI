@@ -1,4 +1,6 @@
-const app = require("./app");
+const app = require("./app")
+
+
 
 const { connect } = require("./src/config/postgres.config");
 
