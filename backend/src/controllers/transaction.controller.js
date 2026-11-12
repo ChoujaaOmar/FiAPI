@@ -13,7 +13,7 @@ const deposit = asyncHandler(async (req, res, next) => {
     });
 });
 
-const withdrawal = asyncHandler(async (req, res, next) => {
+const withdraw = asyncHandler(async (req, res, next) => {
     const user = req.user;
     const { acc_id, amount, pin = "" } = req.body;
 
@@ -43,4 +43,4 @@ const transfer = asyncHandler(async (req, res, next) => {
     });
 });
 
-module.exports = { deposit, withdrawal, transfer };
+module.exports = { deposit, withdraw, transfer };

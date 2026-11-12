@@ -1,11 +1,11 @@
 const express = require("express");
 
-const { deposit , withdrawal, transfer} = require("../../controllers/transactionController");
+const controller = require("../../controllers/transaction.controller");
 const authenticate = require("../../middlewares/authenticate");
 const router = express.Router();
 
-router.post("/deposit", authenticate, deposit);
-router.post("/withdrawal", authenticate, withdrawal);
-router.post("/transfer", authenticate, transfer )
+router.post("/deposit", authenticate, controller.deposit);
+router.post("/withdraw", authenticate, controller.withdraw);
+router.post("/transfer", authenticate, controller.transfer);
 
 module.exports = router;
