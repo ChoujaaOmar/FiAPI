@@ -1,8 +1,7 @@
-const app = require("./app")
+import app from "./app.js"
 
 
-
-const { connect } = require("./src/config/postgres.config");
+import { connect } from "./src/config/postgres.config.js"
 
 await connect();
 

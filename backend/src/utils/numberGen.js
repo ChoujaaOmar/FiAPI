@@ -1,4 +1,5 @@
-const crypto = require("crypto");
+
+import crypto from "crypto"
 // Helper function to generate the random account number string
 function generateAccountNumber() {
     const prefix = "ACC";

@@ -1,6 +1,8 @@
 const errorHandler = (err, req, res, next) =>{
     
     const statusCode = err.statusCode || 500;
+
+    console.error(`error: ${err.stack}`);
    return res.status(statusCode).json({
     error: {
         success: false,
@@ -12,4 +14,4 @@ const errorHandler = (err, req, res, next) =>{
     })
 }
 
-module.exports = errorHandler
+export default errorHandler

@@ -18,4 +18,4 @@ class Send {
     }
 }
 
-module.exports = Send;
+export default Send;

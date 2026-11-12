@@ -1,16 +1,20 @@
-require("dotenv").config();
-const express = require("express");
+
+import dotenv from "dotenv";
+
+import express from "express"
+import v1Routers from "./src/routes/v1/index.routes.js";
+import errorHandler from "./src/middlewares/errorHandler.middleware.js"
+import { connect   }from "./src/config/postgres.config.js";
+
+dotenv.config()
 
 const app = express();
-const v1Routers = require("./Routers/v1");
-const errorHandler = require("./src/middlewares/errorHandler.middleware")
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use("/api/v1", v1Routers);
 
-const { connect } = require("./src/config/postgres.config");
 
 await connect();
 
@@ -23,4 +27,4 @@ app.listen(3000, () => {
 });
 
 
-module.exports = app
+export default app

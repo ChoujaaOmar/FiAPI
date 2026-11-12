@@ -1,9 +1,8 @@
-const { query } = require("../config/postgres.config");
-const ApiError = require("../utils/ApiError");
-const bcrypt = require("bcrypt");
+import ApiError from "../utils/ApiError.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken"
 
-
-
+import { query } from "../config/postgres.config.js";
 
 const register = async (full_name, email, cin, passwd) => {
     const saltRounds = 10;
@@ -16,11 +15,10 @@ const register = async (full_name, email, cin, passwd) => {
        RETURNING user_id, full_name, email`,
         [full_name, email, cin, password_hash],
     );
-    return  result.rows[0];
+    return result.rows[0];
 };
 
-const login =async (email, passwd) => {
-
+const login = async (email, passwd) => {
     const result = await query("SELECT * FROM users WHERE email = $1", [email]);
     const user = result.rows[0];
 
@@ -39,8 +37,6 @@ const login =async (email, passwd) => {
 
     return token;
 };
-
-
 
 const getUser = async (user) => {
     const userData = await query(
@@ -68,15 +64,12 @@ const deleteUser = async (user, passwd) => {
         [user.user_id],
     );
 
-    const isValide = await bycrpt.compare(
-        passwd,
-        result.rows[0].password_hash,
-    );
+    const isValide = await bcrypt.compare(passwd, result.rows[0].password_hash);
 
     if (!isValide) {
         throw new ApiError(401, "Unauthorized!");
     }
-    result = await query("DELEETE FROM users WHERE user_id=$2", [user.user_id]);
+    result = await query("DELETE FROM users WHERE user_id=$1", [user.user_id]);
 
     if (result.affictedRows === 0) {
         throw new ApiError(404, "User not Found");
@@ -84,4 +77,4 @@ const deleteUser = async (user, passwd) => {
     return true;
 };
 
-module.exports = { getUser, deleteUser, register, login };
+export default { getUser, deleteUser, register, login };

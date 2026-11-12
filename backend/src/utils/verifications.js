@@ -1,8 +1,9 @@
-const { query } = require("../config/dbConnections");
-const ApiError = require("./ApiError");
-const bcrypt = require("bcrypt");
+import { query } from "../config/postgres.config.js";
+import bcrypt from "bcrypt"
+import ApiError from "../utils/ApiError.js";
 
-const verifyPin = async (pin) => {
+
+const verifyPin = async (pin, acc_id) => {
     const results = await query(
         "SELECT pin_hash FROM accounts WHERE acc_id=$1",
         [acc_id],
@@ -14,4 +15,4 @@ const verifyPin = async (pin) => {
     return true;
 };
 
-module.exports = { verifyPin };
+export  {verifyPin}

@@ -1,11 +1,12 @@
-const express = require("express");
+import express from "express"
 
-const controller = require("../../controllers/transaction.controller");
-const authenticate = require("../../middlewares/auth.middleware");
+import controller from "../../controllers/transaction.controller.js";
+import authenticate from "../../middlewares/auth.middleware.js";
+
 const router = express.Router();
 
 router.post("/deposit", authenticate, controller.deposit);
 router.post("/withdraw", authenticate, controller.withdraw);
 router.post("/transfer", authenticate, controller.transfer);
 
-module.exports = router;
+export default router;

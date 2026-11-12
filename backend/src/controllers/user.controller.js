@@ -1,7 +1,7 @@
-const Send = require("../utils/Send");
-const asyncHandler = require("../middlewares/asyncHandler.middleware");
+import Send from "../utils/Send.js";
+import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
-const service = require("../services/user.service");
+import service from "../services/user.service.js";
 
 
 
@@ -54,4 +54,4 @@ const deleteUser = asyncHandler(async (req, res, next) => {
     });
 });
 
-module.exports = { getUser, deleteUser , register, login};
+export default { getUser, deleteUser , register, login};
