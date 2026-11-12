@@ -1,9 +1,13 @@
 import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 import Send from "../utils/Send.js";
 import accountService from "../services/account.service.js";
+
+
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
-    const { pin, account_number, balance = 0 } = req.body;
+    const { pin, account_number=null, balance = 0 } = req.body;
+
+    
 
     const data = await accountService.createAccount(
         user,

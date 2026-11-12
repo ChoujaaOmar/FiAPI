@@ -2,9 +2,50 @@ import { query, pool } from "../config/postgres.config.js";
 import bcrypt from "bcrypt";
 import ApiError from "../utils/ApiError.js";
 
-const createAccount = async (user, pin, account_number, balance) => {
+import generateAccountNumber from "../utils/numberGen.js";
+
+const valideAccountNumber = async (accountNumber = "") => {
+    try {
+        let isUnique = false;
+        let attempts = 0;
+        const maxAttempts = 10;
+
+        while (attempts < maxAttempts) {
+            if (attempts !== 0 || accountNumber === "") {
+                accountNumber = generateAccountNumber();
+            }
+
+            const results = await query(
+                "SELECT account_number FROM accounts WHERE account_number=$1 ",
+                [accountNumber],
+            );
+            console.log("results from acount.services: ", results.rows);
+            if (results.rowCount !== 0 && attempts === 0) {
+                throw new ApiError(400, "Try another account Number please!");
+            }
+            if (results.rowCount === 0) {
+                return accountNumber;
+            }
+
+            attempts++;
+        }
+
+        throw new ApiError(
+            500,
+            "Unable to generate a unique account number. Please try again.",
+        );
+    } catch (error) {
+        console.error(error);
+        throw new ApiError(500, "Server error while creating account.");
+    }
+};
+
+const createAccount = async (user, pin, account_number = "", balance) => {
     const pin_hash = await bcrypt.hash(pin, 10);
     const client = await pool.connect();
+
+    account_number = await valideAccountNumber(account_number);
+
     try {
         client.query("BEGIN");
 
@@ -13,7 +54,7 @@ const createAccount = async (user, pin, account_number, balance) => {
             [account_number, user.user_id, pin_hash, balance],
         );
         const account = results.rows[0];
-        console.log("results",account);
+        console.log("results", account);
         if (balance !== 0) {
             await client.query(
                 "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
@@ -33,11 +74,11 @@ const createAccount = async (user, pin, account_number, balance) => {
             balance: balance,
             status: "ACTIVE",
         };
-         console.log("data",data);
+        console.log("data", data);
         return data;
     } catch (e) {
         await client.query("ROLLBACK");
-        console.log(e)
+        console.log(e);
         throw new ApiError(500, "failed to create the account!");
     } finally {
         client.release();
