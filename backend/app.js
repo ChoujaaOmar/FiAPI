@@ -3,8 +3,7 @@ const express = require("express");
 
 const app = express();
 const v1Routers = require("./Routers/v1");
-const errorHandler = require("./middlewares/errorHandler");
-const { connectDBs } = require("./config/dbConnections");
+const errorHandler = require("./src/middlewares/errorHandler.middleware")
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
