@@ -1,9 +1,10 @@
-const { pool } = require("../config/postgres.config");
-const ApiError = require("../utils/ApiError");
-const { verifyPin } = require("../utils/verifications");
+import  {verifyPin}  from "../utils/verifications.js";
+
+import { pool } from "../config/postgres.config.js";
+import ApiError from "../utils/ApiError.js";
 
 const deposit = async (user=null, acc_id = null, amount = 0, pin = "") => {
-    await verifyPin(pin);
+    await verifyPin(pin,acc_id);
     const pgClient = await pool.connect();
 
     try {
@@ -28,7 +29,7 @@ const deposit = async (user=null, acc_id = null, amount = 0, pin = "") => {
 };
 
 const withdraw = async (user, acc_id = null, amount = 0, pin = "") => {
-    await verifyPin(pin);
+    await verifyPin(pin, acc_id);
     const pgClient = await pool.connect();
 
     try {
@@ -66,7 +67,7 @@ const transfer = async (
     amount=0,
     pin="",
 ) => {
-    await verifyPin(pin);
+    await verifyPin(pin, from_account_id);
 
     const pgClient = await pool.connect();
 
@@ -104,4 +105,4 @@ const transfer = async (
     }
 };
 
-module.exports = { deposit, withdraw, transfer };
+export default { deposit, withdraw, transfer };

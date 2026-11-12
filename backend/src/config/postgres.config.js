@@ -1,6 +1,8 @@
-const { Pool } = require("pg");
+import { Pool } from "pg";
 
+import dotenv from "dotenv"
 
+dotenv.config()
 const pool = new Pool({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
@@ -16,16 +18,15 @@ const connect = async () => {
             `PostgreSQL connected successfully to database: ${process.env.DB_NAME}`,
         );
         pgClient.release();
-
-    
     } catch (err) {
         console.log(`Database  error: ${err}`);
         process.exit(1);
     }
 };
+const query =  (text, params) => pool.query(text, params)
 
-module.exports = {
+export  {
     connect,
-    query: (text, params) => pool.query(text, params),
+    query,
     pool,
-};
+}

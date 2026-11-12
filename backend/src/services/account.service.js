@@ -1,6 +1,6 @@
-const bcrypt = require("bcrypt");
-const ApiError = require("../utils/ApiError");
-const { query, pool } = require("../config/postgres.config");
+import { query, pool } from "../config/postgres.config.js";
+import bcrypt from "bcrypt";
+import ApiError from "../utils/ApiError.js";
 
 const createAccount = async (user, pin, account_number, balance) => {
     const pin_hash = await bcrypt.hash(pin, 10);
@@ -13,6 +13,7 @@ const createAccount = async (user, pin, account_number, balance) => {
             [account_number, user.user_id, pin_hash, balance],
         );
         const account = results.rows[0];
+        console.log("results",account);
         if (balance !== 0) {
             await client.query(
                 "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
@@ -32,9 +33,11 @@ const createAccount = async (user, pin, account_number, balance) => {
             balance: balance,
             status: "ACTIVE",
         };
+         console.log("data",data);
         return data;
     } catch (e) {
         await client.query("ROLLBACK");
+        console.log(e)
         throw new ApiError(500, "failed to create the account!");
     } finally {
         client.release();
@@ -57,6 +60,4 @@ const getAccount = async (user, acc_id) => {
     return data;
 };
 
-
-
-module.exports = { createAccount, getAccount };
+export default { createAccount, getAccount };

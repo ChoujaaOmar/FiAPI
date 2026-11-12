@@ -1,7 +1,7 @@
-const asyncHandler = require("../middlewares/asyncHandler.middleware");
+import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
-const Send = require("../utils/Send");
-const transactionService = require("../services/transaction.service");
+import Send from "../utils/Send.js";
+import transactionService from "../services/transaction.service.js";
 
 
 const deposit = asyncHandler(async (req, res, next) => {
@@ -45,4 +45,4 @@ const transfer = asyncHandler(async (req, res, next) => {
     });
 });
 
-module.exports = { deposit, withdraw, transfer };
+export default { deposit, withdraw, transfer };

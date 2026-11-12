@@ -1,6 +1,6 @@
-const asyncHandler = require("../middlewares/asyncHandler.middleware")
-const Send = require("../utils/Send");
-const accountService = require("../services/account.service");
+import asyncHandler from "../middlewares/asyncHandler.middleware.js";
+import Send from "../utils/Send.js";
+import accountService from "../services/account.service.js";
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
     const { pin, account_number, balance = 0 } = req.body;
@@ -14,7 +14,7 @@ const createAccount = asyncHandler(async (req, res, next) => {
 
     Send.res(res, {
         status: 201,
-        message: `Successfully created the account ${account.account_number}`,
+        message: `Successfully created the account ${data.account_number}`,
         data: data,
     });
 });
@@ -30,4 +30,4 @@ const getAccount = asyncHandler(async (req, res, next) => {
     });
 });
 
-module.exports = { createAccount, getAccount };
+export default { createAccount, getAccount };

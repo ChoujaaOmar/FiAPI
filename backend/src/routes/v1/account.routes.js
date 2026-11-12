@@ -1,11 +1,11 @@
-const express = require("express");
+import express from "express";
 
-const controller = require("../../controllers/account.controller");
-const authenticate = require("../../middlewares/auth.middleware");
+import controller from "../../controllers/account.controller.js";
+import authenticate from "../../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
 router.post("/", authenticate, controller.createAccount);
 router.get("/:acc_id", authenticate, controller.getAccount);
 
-module.exports = router;
+export default router;
