@@ -34,4 +34,4 @@ const getAccount = asyncHandler(async (req, res, next) => {
     });
 });
 
-export  { createAccount, getAccount };
+export default { createAccount, getAccount };
