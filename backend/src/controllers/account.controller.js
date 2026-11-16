@@ -5,7 +5,7 @@ import accountService from "../services/account.service.js";
 
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
-    const { pin, account_number=null, balance = 0 } = req.body;
+    const { pin, account_number, balance} = req.body || {};
 
     
 
@@ -24,7 +24,7 @@ const createAccount = asyncHandler(async (req, res, next) => {
 });
 
 const getAccount = asyncHandler(async (req, res, next) => {
-    const { acc_id } = req.params;
+    const { acc_id } = req.params || {};
     const user = req.user;
 
     const data = await accountService.getAccount(user, acc_id);

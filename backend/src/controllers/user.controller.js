@@ -6,9 +6,9 @@ import service from "../services/user.service.js";
 
 
 const register = asyncHandler(async (req, res, next) => {
-    const { full_name, email, cin, password: passwd } = req.body;
+    const { full_name, email, cin, password } = req.body || {};
    
-    const data = await service.register(full_name, email, cin, passwd)
+    const data = await service.register(full_name, email, cin, password)
 
     Send.res(res, {
         status: 201,
@@ -18,9 +18,9 @@ const register = asyncHandler(async (req, res, next) => {
 });
 
 const login = asyncHandler(async (req, res, next) => {
-    const { email, password: passwd } = req.body;
+    const { email, password } = req.body || {};
 
-    const token = await service.login(email,passwd)
+    const token = await service.login(email,password)
     Send.res(res, {
         status: 200,
         data: {
@@ -46,7 +46,7 @@ const getUser = asyncHandler(async (req, res, next) => {
 
 const deleteUser = asyncHandler(async (req, res, next) => {
     let user = req.user;
-    const { password } = req.body;
+    const { password } = req.body || {};
     await service.deleteUser(user, password);
     Send.res(res, {
         status: 200,

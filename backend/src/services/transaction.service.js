@@ -4,10 +4,10 @@ import { pool } from "../config/postgres.config.js";
 import ApiError from "../utils/ApiError.js";
 
 const deposit = async (
-    user = undefined,
-    acc_id = undefined,
-    amount = 0,
-    pin = 0,
+    user ,
+    acc_id ,
+    amount,
+    pin ,
 ) => {
 
     await verify(user, acc_id, amount, pin);
@@ -45,7 +45,7 @@ const deposit = async (
     }
 };
 
-const withdraw = async (user=undefined, acc_id = undefined, amount = 0, pin =0) => {
+const withdraw = async (user, acc_id , amount, pin ) => {
 
    await verify(user, acc_id, amount, pin);
     const pgClient = await pool.connect();
@@ -101,11 +101,11 @@ const withdraw = async (user=undefined, acc_id = undefined, amount = 0, pin =0) 
 };
 
 const transfer = async (
-    user= undefined,
-    from_account_id = undefined,
-    to_account_number = undefined,
-    amount = 0,
-    pin = 0,
+    user,
+    from_account_id ,
+    to_account_number,
+    amount ,
+    pin,
 ) => {
   
     if (!from_account_id || !to_account_number) {
