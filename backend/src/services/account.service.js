@@ -3,10 +3,10 @@ import bcrypt from "bcrypt";
 import ApiError from "../utils/ApiError.js";
 
 import generateAccountNumber from "../utils/numberGen.js";
+import parseNumber from "../utils/parseNumber.js";
 
-const valideAccountNumber = async (accountNumber = "") => {
+const generateValideAccountNumber = async (accountNumber="") => {
     try {
-        let isUnique = false;
         let attempts = 0;
         const maxAttempts = 10;
 
@@ -40,11 +40,19 @@ const valideAccountNumber = async (accountNumber = "") => {
     }
 };
 
-const createAccount = async (user, pin, account_number = "", balance) => {
+const createAccount = async (user, pin, account_number = "", balance=0) => {
+    balance = parseNumber(balance);
+    if (!balance) {
+        throw new ApiError(400, "Balance must be a positive number!");
+    }
+    if(!pin){
+         throw new ApiError(400, "A valide pin of 4 digits is required!");
+
+    }
     const pin_hash = await bcrypt.hash(pin, 10);
     const client = await pool.connect();
-
-    account_number = await valideAccountNumber(account_number);
+   
+    account_number = await generateValideAccountNumber(account_number);
 
     try {
         client.query("BEGIN");
@@ -54,7 +62,6 @@ const createAccount = async (user, pin, account_number = "", balance) => {
             [account_number, user.user_id, pin_hash, balance],
         );
         const account = results.rows[0];
-        console.log("results", account);
         if (balance !== 0) {
             await client.query(
                 "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
@@ -73,8 +80,7 @@ const createAccount = async (user, pin, account_number = "", balance) => {
             account_number: account_number,
             balance: balance,
             status: "ACTIVE",
-        };
-        console.log("data", data);
+        }
         return data;
     } catch (e) {
         await client.query("ROLLBACK");

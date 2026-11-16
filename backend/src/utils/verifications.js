@@ -1,21 +1,17 @@
 import { query } from "../config/postgres.config.js";
 import bcrypt from "bcrypt";
 import ApiError from "../utils/ApiError.js";
-
-const verify = async (
-    user = undefined,
-    acc_id = undefined,
-    amount = 0,
-    pin = 0,
-) => {
+import parseNumber from "./parseNumber.js";
+const verify = async (user, acc_id, amount, pin) => {
     if (!user || !user.user_id) {
         throw new ApiError(401, "Unauthorized user context");
     }
-    if (typeof amount !== "number" || amount <= 0) {
-        throw new ApiError(400, "Withdrawal amount must be greater than zero");
+    amount = parseNumber(amount)
+    if ( !amount || amount <= 0) {
+        throw new ApiError(400, "A valide amount that's greater than zero is required!");
     }
-    if (!pin || pin >= 10000 || pin <= 1000) {
-        throw new ApiError(400, "A valide Pin is required!");
+    if (!pin || !/^\d{4}$/.test(String(pin))) {
+        throw new ApiError(400, "A valide Pin of 4 digits is required!");
     }
     if (!acc_id) {
         throw new ApiError(400, "Account ID is required");
