@@ -1,4 +1,4 @@
-import { verifyPin } from "../utils/verifications.js";
+import { verify } from "../utils/verifications.js";
 
 import { pool } from "../config/postgres.config.js";
 import ApiError from "../utils/ApiError.js";
@@ -7,19 +7,10 @@ const deposit = async (
     user = undefined,
     acc_id = undefined,
     amount = 0,
-    pin = "",
+    pin = 0,
 ) => {
-    if (!user || !user.user_id) {
-        throw new ApiError(401, "Unauthorized user context");
-    }
-    if (!acc_id) {
-        throw new ApiError(400, "Account ID is required");
-    }
-    if (typeof amount !== "number" || amount <= 0) {
-        throw new ApiError(400, "Deposit amount must be greater than zero");
-    }
 
-    await verifyPin(pin, acc_id);
+    await verify(user, acc_id, amount, pin);
 
     const pgClient = await pool.connect();
 
@@ -54,18 +45,9 @@ const deposit = async (
     }
 };
 
-const withdraw = async (user, acc_id = null, amount = 0, pin = "") => {
-    if (!user || !user.user_id) {
-        throw new ApiError(401, "Unauthorized user context");
-    }
-    if (!acc_id) {
-        throw new ApiError(400, "Account ID is required");
-    }
-    if (typeof amount !== "number" || amount <= 0) {
-        throw new ApiError(400, "Withdrawal amount must be greater than zero");
-    }
+const withdraw = async (user=undefined, acc_id = undefined, amount = 0, pin =0) => {
 
-    await verifyPin(pin, acc_id);
+   await verify(user, acc_id, amount, pin);
     const pgClient = await pool.connect();
 
     try {
@@ -119,26 +101,20 @@ const withdraw = async (user, acc_id = null, amount = 0, pin = "") => {
 };
 
 const transfer = async (
-    user,
-    from_account_id = null,
-    to_account_number = null,
+    user= undefined,
+    from_account_id = undefined,
+    to_account_number = undefined,
     amount = 0,
-    pin = "",
+    pin = 0,
 ) => {
-    if (!user || !user.user_id) {
-        throw new ApiError(401, "Unauthorized user context");
-    }
+  
     if (!from_account_id || !to_account_number) {
         throw new ApiError(
             400,
             "Source account and target account number are required",
         );
     }
-    if (typeof amount !== "number" || amount <= 0) {
-        throw new ApiError(400, "Transfer amount must be greater than zero");
-    }
-
-    await verifyPin((pin = ""), (from_account_id = undefined));
+    await verify(user, from_account_id, amount, pin);
 
     const pgClient = await pool.connect();
 
@@ -168,6 +144,7 @@ const transfer = async (
             "SELECT acc_id, balance FROM accounts WHERE acc_id = $1 OR acc_id = $2 ORDER BY acc_id FOR UPDATE",
             [firstId, secondId],
         );
+        
         const accountsMap = new Map();
         lockQuery.rows.forEach((row) =>
             accountsMap.set(row.acc_id, parseFloat(row.balance)),
