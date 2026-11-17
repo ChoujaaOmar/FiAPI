@@ -1,30 +1,26 @@
-
 import dotenv from "dotenv";
 
-import express from "express"
+import express from "express";
 import v1Routers from "./src/routes/v1/index.routes.js";
-import errorHandler from "./src/middlewares/errorHandler.middleware.js"
-import { connect   }from "./src/config/postgres.config.js";
+import errorHandler from "./src/middlewares/errorHandler.middleware.js";
 
-dotenv.config()
+dotenv.config();
 
 const app = express();
+
+
+
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use("/api/v1", v1Routers);
 
-
-await connect();
-
-
+app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "success", message: "ok" });
+});
 app.use(errorHandler);
 
 
-app.listen(3000, () => {
-    console.log(`hi I'm listening`);
-});
 
-
-export default app
+export default app;

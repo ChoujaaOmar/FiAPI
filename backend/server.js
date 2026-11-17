@@ -6,5 +6,5 @@ import { connect } from "./src/config/postgres.config.js"
 await connect();
 
 app.listen(3000, () => {
-    console.log(`hi I'm listening`);
+    console.log(`I'm listening`);
 });
