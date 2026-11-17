@@ -1,15 +1,9 @@
-import { verify } from "../utils/verifications.js";
+import { verify } from "../utils/verfiyForTransaction.js";
 
 import { pool } from "../config/postgres.config.js";
 import ApiError from "../utils/ApiError.js";
 
-const deposit = async (
-    user ,
-    acc_id ,
-    amount,
-    pin ,
-) => {
-
+const deposit = async (user, acc_id, amount, pin) => {
     await verify(user, acc_id, amount, pin);
 
     const pgClient = await pool.connect();
@@ -45,9 +39,8 @@ const deposit = async (
     }
 };
 
-const withdraw = async (user, acc_id , amount, pin ) => {
-
-   await verify(user, acc_id, amount, pin);
+const withdraw = async (user, acc_id, amount, pin) => {
+    await verify(user, acc_id, amount, pin);
     const pgClient = await pool.connect();
 
     try {
@@ -102,12 +95,11 @@ const withdraw = async (user, acc_id , amount, pin ) => {
 
 const transfer = async (
     user,
-    from_account_id ,
+    from_account_id,
     to_account_number,
-    amount ,
+    amount,
     pin,
 ) => {
-  
     if (!from_account_id || !to_account_number) {
         throw new ApiError(
             400,
@@ -144,7 +136,7 @@ const transfer = async (
             "SELECT acc_id, balance FROM accounts WHERE acc_id = $1 OR acc_id = $2 ORDER BY acc_id FOR UPDATE",
             [firstId, secondId],
         );
-        
+
         const accountsMap = new Map();
         lockQuery.rows.forEach((row) =>
             accountsMap.set(row.acc_id, parseFloat(row.balance)),
