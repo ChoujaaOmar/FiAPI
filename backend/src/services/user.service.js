@@ -25,6 +25,7 @@ const register = async (full_name, email, cin, password) => {
     return insertedUser.rows[0];
 };
 
+
 const login = async (email, password) => {
 
     if(!email || !password){
@@ -41,15 +42,38 @@ const login = async (email, password) => {
         throw new ApiError(401, "Invalid Credentials!", "INVALID_CREDENTIALS");
     }
 
-    const token = jwt.sign(
+    const access_token = jwt.sign(
         { user_id: user.user_id, email: user.email, full_name: user.full_name },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" },
+        process.env.JWT_ACCESS_SECRET,
+        { expiresIn: "15m" },
     );
+    const refresh_token = jwt.sign(
+        { user_id: user.user_id, email: user.email, full_name: user.full_name },
+        process.env.JWT_REFRESH_SECRET,
+        { expiresIn: "7d" },
+    );
+    
 
-    return token;
+    return { access_token, refresh_token };
 };
 
+
+const refreshAccessToken = async (refreshToken) => {
+    if (!refreshToken) {
+        throw new ApiError(400, "Refresh token is required!");
+    }
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    const accessToken = jwt.sign(
+        {
+            user_id: decoded.user_id,
+            email: decoded.email,
+            full_name: decoded.full_name,
+        },
+        process.env.JWT_ACCESS_SECRET,
+        { expiresIn: "15m" },
+    );
+    return accessToken;
+};
 const getUser = async (user) => {
     const userData = await query(
         "SELECT full_name, cin ,num_accounts, is_active FROM users WHERE email=$1 AND user_id=$2 AND is_active=$3",
@@ -96,4 +120,4 @@ const deleteUser = async (user, password) => {
     return true;
 };
 
-export default { getUser, deleteUser, register, login };
+export default { getUser, deleteUser, register, login, refreshAccessToken };
