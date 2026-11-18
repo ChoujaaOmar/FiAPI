@@ -4,8 +4,8 @@ import userController from "../../controllers/user.controller.js";
 const router = express.Router();
 
 
-router.get("/", authenticate, userController.getUser);
-router.delete("/", authenticate, userController.deleteUser);
+router.get("/",/*zod validator*/ authenticate, userController.getUser);
+router.delete("/", /*zod validator*/ authenticate, userController.deleteUser);
 
 
 export default router;

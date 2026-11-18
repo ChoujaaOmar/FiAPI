@@ -5,7 +5,7 @@ import authenticate from "../../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-router.post("/", authenticate, controller.createAccount);
-router.get("/:acc_id", authenticate, controller.getAccount);
+router.post("/", /*zod validator*/ authenticate, controller.createAccount);
+router.get("/:acc_id", /*zod validator*/ authenticate, controller.getAccount);
 
 export default router;

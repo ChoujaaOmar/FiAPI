@@ -6,11 +6,16 @@ const app = express();
 
 
 
+//helmet
+//cors
+//rate limiting
+//body parser
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-app.use("/api/v1", v1Routers);
 
+//routes
+app.use("/api/v1", v1Routers);
 app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "success", message: "ok" });
 });

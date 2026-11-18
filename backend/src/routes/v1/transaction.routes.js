@@ -5,8 +5,8 @@ import authenticate from "../../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-router.post("/deposit", authenticate, controller.deposit);
-router.post("/withdraw", authenticate, controller.withdraw);
-router.post("/transfer", authenticate, controller.transfer);
+router.post("/deposit", /*zod validator*/ authenticate, controller.deposit);
+router.post("/withdraw",/*zod validator*/ authenticate, controller.withdraw);
+router.post("/transfer",/*zod validator*/ authenticate, controller.transfer);
 
 export default router;
