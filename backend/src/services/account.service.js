@@ -6,7 +6,7 @@ import generateAccountNumber from "../utils/numberGen.js";
 import parseNumber from "../utils/parseNumber.js";
 
 const generateValideAccountNumber = async (accountNumber="") => {
-    try {
+   
         let attempts = 0;
         const maxAttempts = 10;
 
@@ -19,7 +19,7 @@ const generateValideAccountNumber = async (accountNumber="") => {
                 "SELECT account_number FROM accounts WHERE account_number=$1 ",
                 [accountNumber],
             );
-            console.log("results from acount.services: ", results.rows);
+     
             if (results.rowCount !== 0 && attempts === 0) {
                 throw new ApiError(400, "Try another account Number please!");
             }
@@ -34,10 +34,7 @@ const generateValideAccountNumber = async (accountNumber="") => {
             500,
             "Unable to generate a unique account number. Please try again.",
         );
-    } catch (error) {
-        console.error(error);
-        throw new ApiError(500, "Server error while creating account.");
-    }
+  
 };
 
 const createAccount = async (user, pin, account_number = "", balance=0) => {

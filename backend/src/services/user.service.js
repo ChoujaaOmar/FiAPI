@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
 
 import { query } from "../config/postgres.config.js";
+import env from "../config/env.config.js";
 
 const register = async (full_name, email, cin, password) => {
     if(!full_name || !email || !cin || !password){
@@ -44,12 +45,12 @@ const login = async (email, password) => {
 
     const access_token = jwt.sign(
         { user_id: user.user_id, email: user.email, full_name: user.full_name },
-        process.env.JWT_ACCESS_SECRET,
+        env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
     );
     const refresh_token = jwt.sign(
         { user_id: user.user_id, email: user.email, full_name: user.full_name },
-        process.env.JWT_REFRESH_SECRET,
+        env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" },
     );
     
@@ -62,14 +63,14 @@ const refreshAccessToken = async (refreshToken) => {
     if (!refreshToken) {
         throw new ApiError(400, "Refresh token is required!");
     }
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    const decoded = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
     const accessToken = jwt.sign(
         {
             user_id: decoded.user_id,
             email: decoded.email,
             full_name: decoded.full_name,
         },
-        process.env.JWT_ACCESS_SECRET,
+        env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
     );
     return accessToken;

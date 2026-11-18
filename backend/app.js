@@ -1,11 +1,6 @@
-import dotenv from "dotenv";
-
 import express from "express";
 import v1Routers from "./src/routes/v1/index.routes.js";
 import errorHandler from "./src/middlewares/errorHandler.middleware.js";
-
-dotenv.config();
-
 const app = express();
 
 
