@@ -1,63 +1,51 @@
 import { query, pool } from "../config/postgres.config.js";
 import bcrypt from "bcrypt";
 import ApiError from "../utils/ApiError.js";
-
-
-import parseNumber from "../utils/parseNumber.js";
-import env from "../config/env.config.js";
-
-
-
-const createAccount = async (user, pin, account_number = "", balance = 0) => {
-    balance = parseNumber(balance);
-    if (!user || !user.user_id) {
-        throw new ApiError(401, "Unauthorized user context");
-    }
-    if (!balance) {
-        throw new ApiError(400, "Balance must be a positive number!");
-    }
-    if (!pin) {
-        throw new ApiError(400, "A valide pin of 4 digits is required!");
-    }
+import generateRib from "../utils/generateRib.js";
+import extractAcccountNumber from "../utils/extractAccountNumber.js";
+const createAccount = async (
+    user,
+    pin,
+    balance = 0,
+    nickname,
+    currency,
+) => {
     const pin_hash = await bcrypt.hash(pin, 10);
-
+    const rib = await generateRib();
     const client = await pool.connect();
-
-    account_number = await generateValideAccountNumber(account_number);
-
     try {
         client.query("BEGIN");
 
-        let accountInserted = await client.query(
-            "INSERT INTO accounts (account_number, owner_id, pin_hash, balance) VALUES ($1, $2, $3, $4) RETURNING  acc_id, account_number, balance, status",
-            [account_number, user.user_id, pin_hash, balance],
+        let {
+            rows: [account],
+        } = await client.query(
+            "INSERT INTO accounts ( nickname, user_id, rib,currency, pin_hash, balance) VALUES ($1, $2, $3, $4, $5,$6) RETURNING  acc_id",
+            [nickname, user.user_id, rib, currency, pin_hash, balance],
         );
-        if (accountInserted.rows.length === 0) {
+        if (!account) {
             throw new ApiError(500, "Failed to create the account.");
         }
-        const account = accountInserted.rows[0];
 
         if (balance !== 0) {
             await client.query(
-                "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
+                "INSERT INTO transactions (sender_acc_id, reciever_acc_id, type, amount) VALUES ($1, $2, $3, $4)",
                 [null, account.acc_id, "DEPOSIT", balance],
             );
         }
-        const numberOfAccounts = await client.query(
-            "UPDATE users SET num_accounts=num_accounts+1 WHERE user_id=$1 RETURNING num_accounts",
+        await client.query(
+            "UPDATE users SET num_accounts=num_accounts+1 WHERE user_id=$1",
             [user.user_id],
         );
-        if (numberOfAccounts.rows.length === 0) {
-            throw new ApiError(
-                500,
-                "Failed to update the number of accounts for the user.",
-            );
-        }
 
         await client.query("COMMIT");
         const data = {
             ...account,
-            number_of_accounts: numberOfAccounts.rows[0].num_accounts,
+            nickname,
+            user: user.full_name,
+            acc_number: extractAcccountNumber(rib),
+            rib,
+            balance,
+            currency,
         };
         return data;
     } catch (e) {
@@ -76,27 +64,20 @@ const createAccount = async (user, pin, account_number = "", balance = 0) => {
 };
 
 const getAccount = async (user, acc_id) => {
-    if (!acc_id) {
-        throw new ApiError(400, "Account ID is required");
-    }
-    if (!user) {
-        throw new ApiError(401, "Unauthorized user context");
-    }
-
-    const results = await query(
-        "SELECT account_number, balance, status FROM accounts WHERE acc_id=$1 AND owner_id=$2",
+    const {
+        rows: [account],
+    } = await query(
+        "SELECT rib, balance, nickname, currency FROM accounts WHERE acc_id=$1 AND user_id=$2",
         [acc_id, user.user_id],
     );
-
-    const account = results.rows[0];
     if (!account) {
         throw new ApiError(404, "Account not found");
     }
     const data = {
-        account_number: account.account_number,
-        balance: account.balance,
-        status: account.status,
-        owner: user.full_name,
+        acc_id,
+        user: user.full_name,
+        acc_number: extractAcccountNumber(account.rib),
+        ...account,
     };
 
     return data;
