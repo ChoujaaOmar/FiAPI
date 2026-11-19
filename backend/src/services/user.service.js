@@ -5,20 +5,16 @@ import jwt from "jsonwebtoken"
 import { query } from "../config/postgres.config.js";
 import env from "../config/env.config.js";
 
-const register = async (full_name, email, cin, password) => {
-    if(!full_name || !email || !cin || !password){
-        throw new ApiError(400, "All fields are required!");
-    }
-
+const register = async (
+    first_name, last_name, email, cin, password) => {
     const saltRounds = 10;
-
     const password_hash = await bcrypt.hash(password, saltRounds);
 
     const insertedUser = await query(
-        `INSERT INTO users (full_name, email, cin, password_hash)
-       VALUES ($1, $2, $3, $4)
-       RETURNING user_id, full_name, email`,
-        [full_name, email, cin, password_hash],
+        `INSERT INTO users (first_name, last_name, email, cin, password_hash)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING user_id`,
+        [first_name, last_name, email, cin, password_hash],
     );
     if(insertedUser.rows.length === 0){
         throw new ApiError(500, "Failed to register the user.");
@@ -29,11 +25,7 @@ const register = async (full_name, email, cin, password) => {
 
 const login = async (email, password) => {
 
-    if(!email || !password){
-        throw new ApiError(400, "Email and password are required!");
-    }
-
-    const seletedUser = await query("SELECT user_id, email, full_name, password_hash FROM users WHERE email = $1", [email]);
+    const seletedUser = await query("SELECT user_id, email, first_name, last_name, password_hash FROM users WHERE email = $1", [email]);
     const user = seletedUser.rows[0];
     if (!user) {
         throw new ApiError(404, "User not found!");
@@ -44,12 +36,16 @@ const login = async (email, password) => {
     }
 
     const access_token = jwt.sign(
-        { user_id: user.user_id, email: user.email, full_name: user.full_name },
+        { user_id: user.user_id, email: user.email, full_name: `${user.first_name} ${user.last_name}` },
         env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
     );
     const refresh_token = jwt.sign(
-        { user_id: user.user_id, email: user.email, full_name: user.full_name },
+        {
+            user_id: user.user_id,
+            email: user.email,
+            full_name: `${user.first_name} ${user.last_name}`,
+        },
         env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" },
     );
@@ -77,18 +73,18 @@ const refreshAccessToken = async (refreshToken) => {
 };
 const getUser = async (user) => {
     const userData = await query(
-        "SELECT full_name, cin ,num_accounts, is_active FROM users WHERE email=$1 AND user_id=$2 AND is_active=$3",
-        [user.email, user.user_id, true],
+        "SELECT first_name, last_name, cin ,num_accounts FROM users WHERE email=$1 AND user_id=$2",
+        [user.email, user.user_id],
     );
     const accountData = await query(
-        "SELECT account_number, acc_id FROM accounts WHERE owner_id=$1",
+        "SELECT nackname, rib, acc_id FROM accounts WHERE user_id=$1",
         [user.user_id],
     );
     if (userData.rows[0]) {
         return {
+            ...userData.rows[0], 
             user_id: user.user_id,
             email: user.email,
-            ...userData.rows[0],
             accounts: accountData.rows,
         };
     }
@@ -96,26 +92,21 @@ const getUser = async (user) => {
 };
 
 const deleteUser = async (user, password) => {
-    if(!user || !user.user_id ){
-        throw new ApiError(400, "Invalid user data!");
-    }
-    let seletedpassword = await query(
-        "SELECT password_hash FROM users WHERE user_id=$1 ",
+  
+    let {rows: [{password_hash: passwordHash}]} = await query(
+        "SELECT password_hash FROM users WHERE user_id=$1",
         [user.user_id],
     );
-    if(seletedpassword.rows.length === 0){
+    if(!passwordHash){
         throw new ApiError(404, "User not found!");
     }
-    const passwordHash = seletedpassword.rows[0].password_hash;
-
     const isValide = await bcrypt.compare(password, passwordHash);
-
     if (!isValide) {
         throw new ApiError(401, "Unauthorized!");
     }
-   const deletedUser = await query("DELETE FROM users WHERE user_id=$1", [user.user_id]);
+   const {affectedRows : numDeleted} = await query("DELETE FROM users WHERE user_id=$1", [user.user_id]);
 
-    if (deletedUser.affectedRows === 0) {
+    if (numDeleted === 0) {
         throw new ApiError(404, "User not Found");
     }
     return true;
