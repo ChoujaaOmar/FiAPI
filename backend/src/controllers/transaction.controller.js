@@ -16,8 +16,8 @@ const deposit = asyncHandler(async (req, res, next) => {
 });
 
 const withdraw = asyncHandler(async (req, res, next) => {
-    const user = req.user;
     const { acc_id, amount, pin } = req.body || {};
+    const user = req.user;
 
     const data = await transactionService.withdraw(user, acc_id, amount, pin);
     return Send.res(res, {
@@ -28,8 +28,8 @@ const withdraw = asyncHandler(async (req, res, next) => {
 });
 
 const transfer = asyncHandler(async (req, res, next) => {
-    const user = req.user;
     const { from_account_id, to_account_number, amount, pin } = req.body || {};
+    const user = req.user;
 
     const data = await transactionService.transfer(
         user,
