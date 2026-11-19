@@ -4,9 +4,8 @@ import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 import service from "../services/user.service.js";
 
 const register = asyncHandler(async (req, res, next) => {
-    const { full_name: fullName, email, cin, password } = req.body || {};
-    console.log(`register body:`, req.body, fullName, email, cin, password);
-    const data = await service.register(fullName, email, cin, password);
+    const {  firstName, lastName, email, cin, password } = req.body || {};
+    const data = await service.register(firstName, lastName, email, cin, password);
 
     Send.res(res, {
         status: 201,
