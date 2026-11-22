@@ -4,9 +4,8 @@ import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 import service from "../services/user.service.js";
 
 const register = asyncHandler(async (req, res, next) => {
-    const { full_name: fullName, email, cin, password } = req.body || {};
-    console.log(`register body:`, req.body, fullName, email, cin, password);
-    const data = await service.register(fullName, email, cin, password);
+    const {  firstName, lastName, email, cin, password } = req.body || {};
+    const data = await service.register(firstName, lastName, email, cin, password);
 
     Send.res(res, {
         status: 201,
@@ -26,12 +25,12 @@ const login = asyncHandler(async (req, res, next) => {
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-    const { refresh_token: refreshToken } = req.body || {};
+    const { refreshToken } = req.body || {};
     const accessToken = await service.refreshAccessToken(refreshToken);
     Send.res(res, {
         status: 200,
         data: {
-            access_token: accessToken,
+            accessToken,
         },
         message: "Access token refreshed successfully!",
     });
