@@ -7,20 +7,20 @@ import env from "../config/env.config.js";
 
 const register = async (firstName, lastName, email, cin, password) => {
     const saltRounds = 10;
-    const password_hash = await bcrypt.hash(password, saltRounds);
+    const passwordHash = await bcrypt.hash(password, saltRounds);
     const {
         rows: [user],
     } = await query(
         `INSERT INTO users (first_name, last_name, email, cin, password_hash)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING user_id`,
-        [firstName, lastName, email, cin, password_hash],
+        [firstName, lastName, email, cin, passwordHash],
     );
     if (!user) {
         throw new ApiError(500, "Failed to register the user.");
     }
     return {
-        user_id: user.user_id,
+        userId: user.user_id,
         fullName: firstName + " " + lastName,
         email,
         cin,

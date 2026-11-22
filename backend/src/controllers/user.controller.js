@@ -25,12 +25,12 @@ const login = asyncHandler(async (req, res, next) => {
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-    const { refresh_token: refreshToken } = req.body || {};
+    const { refreshToken } = req.body || {};
     const accessToken = await service.refreshAccessToken(refreshToken);
     Send.res(res, {
         status: 200,
         data: {
-            access_token: accessToken,
+            accessToken,
         },
         message: "Access token refreshed successfully!",
     });
