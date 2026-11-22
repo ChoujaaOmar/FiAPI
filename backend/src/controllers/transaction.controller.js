@@ -41,7 +41,7 @@ const transfer = asyncHandler(async (req, res, next) => {
     return Send.res(res, {
         status: 200,
         message: "transfer transaction successful",
-        data: data,
+         data,
     });
 });
 

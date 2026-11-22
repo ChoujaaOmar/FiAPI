@@ -1,7 +1,8 @@
 import z from "zod";
 
 const userSchema = z.object({
-    full_name: z.string().trim().lowercase(),
+    firstName: z.string().trim().lowercase(),
+    lastName: z.string().trim().lowercase(),
     email: z.email("Email invalid!").trim(),
     cin: z
         .string()
