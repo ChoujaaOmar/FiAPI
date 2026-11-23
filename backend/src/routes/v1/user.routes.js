@@ -8,7 +8,6 @@ import { userSchema } from "../../schemas/user.schema.js";
 router.get("/", authenticate, userController.getUser);
 router.delete(
     "/",
-    validateBody(userSchema.pick({ password: true })),
     authenticate,
     userController.deleteUser,
 );

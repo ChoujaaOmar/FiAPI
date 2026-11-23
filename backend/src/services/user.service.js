@@ -118,24 +118,14 @@ const getUser = async ({ email, userId }) => {
     throw new ApiError(404, "User Not Found!", "NOT_FOUND");
 };
 
-const deleteUser = async (user, password) => {
-    let {
-        rows: [{ password_hash: passwordHash }],
-    } = await query("SELECT password_hash FROM users WHERE user_id=$1", [
-        user.userId,
-    ]);
-    if (!passwordHash) {
-        throw new ApiError(404, "User not found!");
-    }
-    const isValide = await bcrypt.compare(password, passwordHash);
-    if (!isValide) {
-        throw new ApiError(401, "Unauthorized!");
-    }
+const deleteUser = async (user) => {
+
+    //try deleting all his accounts if they don't have any money.
+    //if one has money, throw an error
     const { affectedRows: userDeleted } = await query(
         "DELETE FROM users WHERE user_id=$1",
         [user.userId],
     );
-
     if (userDeleted === 0) {
         throw new ApiError(404, "User not Found");
     }
