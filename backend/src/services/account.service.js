@@ -56,6 +56,7 @@ const createAccount = async (
         if (e instanceof ApiError) {
             throw e;
         }
+        console.log(e)
         throw new ApiError(500, "failed to create the account!");
     } finally {
         client.release();

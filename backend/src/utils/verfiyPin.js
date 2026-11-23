@@ -3,12 +3,13 @@ import bcrypt from "bcrypt";
 import ApiError from "./ApiError.js";
 
 
-export const verifyPin = async ( accId, pin) => {
+export const verifyPin = async (accId, pin) => {
   
     const results = await query(
         "SELECT pin_hash FROM accounts WHERE acc_id=$1",
         [accId],
     )
+
     if(results.rows.length === 0){
         throw new ApiError(404, "The account not found!")
     }
