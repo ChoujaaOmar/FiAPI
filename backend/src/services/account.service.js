@@ -28,7 +28,7 @@ const createAccount = async (
 
         if (balance !== 0) {
             await client.query(
-                "INSERT INTO transactions (sender_acc_id, reciever_acc_id, type, amount) VALUES ($1, $2, $3, $4)",
+                "INSERT INTO transactions (sender_acc_id, receiver_acc_id, type, amount) VALUES ($1, $2, $3, $4)",
                 [null, accId, "DEPOSIT", balance],
             );
         }

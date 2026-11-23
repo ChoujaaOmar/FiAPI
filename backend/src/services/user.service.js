@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 
 import { query } from "../config/postgres.config.js";
 import env from "../config/env.config.js";
+import parseNumber from "../utils/parseNumber.js";
 
 const register = async (firstName, lastName, email, cin, password) => {
     const saltRounds = 10;
@@ -118,13 +119,41 @@ const getUser = async ({ email, userId }) => {
     throw new ApiError(404, "User Not Found!", "NOT_FOUND");
 };
 
-const deleteUser = async (user) => {
-
+const deleteUser = async (userId) => {
     //try deleting all his accounts if they don't have any money.
+    let { rows: accounts } = await query(
+        "SELECT acc_id, balance FROM accounts WHERE user_id=$1",
+        [userId],
+    );
+    if (accounts.length !== 0) {
+        // accounts.forEach(account => {
+        //     if(parseNumber(account.balance)!==0){
+        //         console.log(account, parseNumber(account.balance))
+
+        //     }
+        // })
+        let NotEmptyAccounts = [];
+        for (let account of accounts) {
+            if (parseNumber(account.balance) !== 0) {
+                NotEmptyAccounts.push(account);
+            }
+        }
+        if (NotEmptyAccounts.length !== 0) {
+            throw new ApiError(
+                500,
+                "We can't delete because there are accounts with money",undefined,NotEmptyAccounts,
+            );
+        }
+        for (let account of accounts) {
+            await query("DELETE FROM accounts WHERE acc_id=$1", [
+                account.acc_id,
+            ]);
+        }
+    }
     //if one has money, throw an error
     const { affectedRows: userDeleted } = await query(
         "DELETE FROM users WHERE user_id=$1",
-        [user.userId],
+        [userId],
     );
     if (userDeleted === 0) {
         throw new ApiError(404, "User not Found");

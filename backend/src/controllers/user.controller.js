@@ -52,9 +52,8 @@ const getUser = asyncHandler(async (req, res, next) => {
 });
 
 const deleteUser = asyncHandler(async (req, res, next) => {
-    let user = req.user;
-    const { password } = req.body || {};
-    await service.deleteUser(user, password);
+    let {userId} = req.user;
+    await service.deleteUser(userId);
     Send.res(res, {
         status: 200,
         message: "User account Deleted!",
