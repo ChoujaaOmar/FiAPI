@@ -17,7 +17,7 @@ const createAccount = asyncHandler(async (req, res, next) => {
     Send.res(res, {
         status: 201,
         message: `Successfully created the account ${data.accNumber}`,
-        data: data,
+        data,
     });
 });
 
@@ -28,7 +28,7 @@ const getAccount = asyncHandler(async (req, res, next) => {
     const data = await accountService.getAccount(user, accId);
     Send.res(res, {
         status: 200,
-        data: data,
+        data,
     });
 });
 

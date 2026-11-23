@@ -41,7 +41,6 @@ const createAccount = async (
         const data = {
             accId,
             nickname,
-            user: user.fullName,
             accNumber: extractAcccountNumber(rib),
             rib,
             balance,
@@ -75,7 +74,7 @@ const getAccount = async (user, accId) => {
     }
     const data = {
         accId,
-        user: user.fullName,
+        fullName: user.fullName,
         accNumber: extractAcccountNumber(account.rib),
         ...account,
     };
