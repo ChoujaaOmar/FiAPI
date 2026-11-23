@@ -8,11 +8,13 @@ const transactionSchema = z.object({
     amount: z.coerce.number().min(0, "The amount must be Positive."),
 });
 
-const accIdRule = transactionSchema.shape.accId;
 
 const transferSchema = transactionSchema
     .omit({ accId: true })
-    .extend({ senderAccountId: accIdRule, receiverRib: z.string().length(24, "invalid Rib, not 24digts") });
+    .extend({
+        senderAccountId: z.uuid("Account ID is invalid!"),
+        receiverRib: z.string().length(24, "invalid Rib, not 24digts"),
+    });
    
 
 export { transactionSchema, transferSchema };
