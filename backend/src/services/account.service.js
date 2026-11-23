@@ -41,7 +41,6 @@ const createAccount = async (
         const data = {
             accId,
             nickname,
-            user: user.fullName,
             accNumber: extractAcccountNumber(rib),
             rib,
             balance,
@@ -57,6 +56,7 @@ const createAccount = async (
         if (e instanceof ApiError) {
             throw e;
         }
+        console.log(e)
         throw new ApiError(500, "failed to create the account!");
     } finally {
         client.release();
@@ -75,7 +75,7 @@ const getAccount = async (user, accId) => {
     }
     const data = {
         accId,
-        user: user.fullName,
+        fullName: user.fullName,
         accNumber: extractAcccountNumber(account.rib),
         ...account,
     };

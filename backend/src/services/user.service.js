@@ -9,18 +9,18 @@ const register = async (firstName, lastName, email, cin, password) => {
     const saltRounds = 10;
     const passwordHash = await bcrypt.hash(password, saltRounds);
     const {
-        rows: [user],
+        rows: [{ user_id: userId }],
     } = await query(
         `INSERT INTO users (first_name, last_name, email, cin, password_hash)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING user_id`,
         [firstName, lastName, email, cin, passwordHash],
     );
-    if (!user) {
+    if (!userId) {
         throw new ApiError(500, "Failed to register the user.");
     }
     return {
-        userId: user.user_id,
+        userId,
         fullName: firstName + " " + lastName,
         email,
         cin,
@@ -42,7 +42,7 @@ const login = async (email, password) => {
         throw new ApiError(401, "Invalid Credentials!", "INVALID_CREDENTIALS");
     }
 
-    const access_token = jwt.sign(
+    const accessToken = jwt.sign(
         {
             userId: user.user_id,
             email,
@@ -51,7 +51,7 @@ const login = async (email, password) => {
         env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
     );
-    const refresh_token = jwt.sign(
+    const refreshToken = jwt.sign(
         {
             userId: user.user_id,
             email,
@@ -61,7 +61,7 @@ const login = async (email, password) => {
         { expiresIn: "7d" },
     );
 
-    return { access_token, refresh_token };
+    return { accessToken, refreshToken };
 };
 
 const refreshAccessToken = async (refreshToken) => {
@@ -81,7 +81,7 @@ const refreshAccessToken = async (refreshToken) => {
         env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
     );
-    return accessToken;
+    return { accessToken };
 };
 const getUser = async ({ email, userId }) => {
     const {
@@ -90,15 +90,28 @@ const getUser = async ({ email, userId }) => {
         "SELECT first_name, last_name, cin ,num_accounts FROM users WHERE email=$1 AND user_id=$2",
         [email, userId],
     );
-    const { rows: accounts } = await query(
+    if (!user) {
+        throw new ApiError(404, "User not found!");
+    }
+    let { rows: accounts } = await query(
         "SELECT nackname, rib, acc_id FROM accounts WHERE user_id=$1",
         [userId],
     );
+    if (accounts.length !== 0) {
+        accounts = accounts.map((acc) => ({
+            nackname: acc.nackname,
+            rib: acc.rib,
+            accId: acc.acc_id,
+        }));
+    }
+
     if (user) {
         return {
-            ...user,
+            fullName: user.first_name + " " + user.last_name,
+            cin: user.cin,
             userId,
             email,
+            numberAccounts: user.num_accounts,
             accounts,
         };
     }
