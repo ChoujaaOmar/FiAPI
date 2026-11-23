@@ -15,8 +15,8 @@ const register = asyncHandler(async (req, res, next) => {
 
     Send.res(res, {
         status: 201,
-        data: data,
-        message: `Successfully Created the user ${fullName}.`,
+        data,
+        message: `Successfully Created the user ${data.fullName}.`,
     });
 });
 

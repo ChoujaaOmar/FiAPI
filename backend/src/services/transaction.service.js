@@ -4,6 +4,7 @@ import { pool } from "../config/postgres.config.js";
 import ApiError from "../utils/ApiError.js";
 
 const deposit = async (user, accId, amount, pin) => {
+
     await verifyPin(accId , pin);
     const pgClient = await pool.connect();
 
@@ -39,7 +40,7 @@ const deposit = async (user, accId, amount, pin) => {
 };
 
 const withdraw = async (user, accId, amount, pin) => {
-    await verify(user, accId, amount, pin);
+    await verifyPin( accId,  pin);
     const pgClient = await pool.connect();
 
     try {

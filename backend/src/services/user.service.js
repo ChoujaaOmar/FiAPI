@@ -16,7 +16,7 @@ const register = async (firstName, lastName, email, cin, password) => {
        RETURNING user_id`,
         [firstName, lastName, email, cin, passwordHash],
     );
-    if (!user) {
+    if (!userId) {
         throw new ApiError(500, "Failed to register the user.");
     }
     return {
