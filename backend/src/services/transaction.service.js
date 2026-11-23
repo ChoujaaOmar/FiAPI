@@ -1,37 +1,37 @@
-import { verify } from "../utils/verfiyForTransaction.js";
+import { verifyPin } from "../utils/verfiyPin.js";
 
 import { pool } from "../config/postgres.config.js";
 import ApiError from "../utils/ApiError.js";
 
-const deposit = async (user, acc_id, amount, pin) => {
-    await verify(user, acc_id, amount, pin);
+const deposit = async (user, accId, amount, pin) => {
 
+    await verifyPin(accId , pin);
     const pgClient = await pool.connect();
 
     try {
         await pgClient.query("BEGIN");
-        const results = await pgClient.query(
-            "UPDATE accounts SET balance= balance + $1 WHERE acc_id=$2 AND owner_id=$3 RETURNING balance",
-            [amount, acc_id, user.user_id],
+        const {rows: [{balance: newBalance}]} = await pgClient.query(
+            "UPDATE accounts SET balance= balance + $1 WHERE acc_id=$2 AND user_id=$3 RETURNING balance",
+            [amount, accId, user.userId],
         );
-        if (results.rows.length === 0) {
+        if (!newBalance) {
             throw new ApiError(404, "Account not found or access denied");
         }
         await pgClient.query(
-            "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
-            [null, acc_id, "DEPOSIT", amount],
+            "INSERT INTO transactions (sender_acc_id, receiver_acc_id, type, amount) VALUES ($1, $2, $3, $4)",
+            [null, accId, "DEPOSIT", amount],
         );
 
         await pgClient.query("COMMIT");
-        return { new_balance: results.rows[0].balance };
-    } catch (e) {
+        return { newBalance };
+    } catch (err) {
         try {
             await pgClient.query("ROLLBACK");
         } catch (rollbackError) {
             console.error("Rollback failed:", rollbackError);
         }
-        if (e instanceof ApiError) {
-            throw e;
+        if (err instanceof ApiError) {
+            throw err;
         }
         throw new ApiError(500, "Deposit transaction failed");
     } finally {
@@ -39,51 +39,50 @@ const deposit = async (user, acc_id, amount, pin) => {
     }
 };
 
-const withdraw = async (user, acc_id, amount, pin) => {
-    await verify(user, acc_id, amount, pin);
+const withdraw = async (user, accId, amount, pin) => {
+    await verifyPin( accId,  pin);
     const pgClient = await pool.connect();
 
     try {
         await pgClient.query("BEGIN");
-        const accountCheck = await pgClient.query(
-            "SELECT balance FROM accounts WHERE acc_id = $1 AND owner_id = $2 FOR UPDATE",
-            [acc_id, user.user_id],
+        const {rows: [{balance}]} = await pgClient.query(
+            "SELECT balance FROM accounts WHERE acc_id = $1 AND user_id = $2 FOR UPDATE",
+            [accId, user.userId],
         );
 
-        if (accountCheck.rows.length === 0) {
+        if (!balance) {
             throw new ApiError(404, "Account not found or access denied");
         }
 
-        const currentBalance = parseFloat(accountCheck.rows[0].balance);
+        const currentBalance = parseFloat(balance);
         if (currentBalance < amount) {
             throw new ApiError(400, "Insufficient funds");
         }
 
-        const results = await pgClient.query(
-            "UPDATE accounts SET balance= balance - $1 WHERE acc_id=$2 AND owner_id=$3 AND balance >= $1 RETURNING balance",
-            [amount, acc_id, user.user_id],
+        const {rows: [{balance: newBalance}]} = await pgClient.query(
+            "UPDATE accounts SET balance= balance - $1 WHERE acc_id=$2 AND user_id=$3 AND balance >= $1 RETURNING balance",
+            [amount, accId, user.userId],
         );
 
         await pgClient.query(
-            "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4)",
-            [acc_id, null, "WITHDRAWAL", amount],
+            "INSERT INTO transactions (sender_acc_id, receiver_acc_id, type, amount) VALUES ($1, $2, $3, $4)",
+            [accId, null, "WITHDRAWAL", amount],
         );
 
         await pgClient.query("COMMIT");
 
-        return { new_balance: results.rows[0].balance };
-    } catch (e) {
+        return { newBalance };
+    } catch (err) {
         try {
             await pgClient.query("ROLLBACK");
         } catch (rollbackError) {
             console.error("Rollback failed:", rollbackError);
         }
 
-        if (e instanceof ApiError) {
-            throw e;
+        if (err instanceof ApiError) {
+            throw err;
         }
 
-        console.error("Unexpected withdrawal error:", e);
         throw new ApiError(
             500,
             "An internal error occurred during the withdrawal.",
@@ -95,42 +94,38 @@ const withdraw = async (user, acc_id, amount, pin) => {
 
 const transfer = async (
     user,
-    from_account_id,
-    to_account_number,
+    senderAccountId,
+    receiverRib,
     amount,
     pin,
 ) => {
-    if (!from_account_id || !to_account_number) {
-        throw new ApiError(
-            400,
-            "Source account and target account number are required",
-        );
-    }
-    await verify(user, from_account_id, amount, pin);
 
+    verifyPin(senderAccountId, pin)
     const pgClient = await pool.connect();
 
     try {
         await pgClient.query("BEGIN");
-        const targetCheck = await pgClient.query(
-            "SELECT acc_id, account_number FROM accounts WHERE account_number = $1",
-            [to_account_number],
-        );
-        if (targetCheck.rows.length === 0) {
+        
+        const {
+            rows: [{ acc_id: receiverAccountId }],
+        } = await pgClient.query("SELECT acc_id FROM accounts WHERE rib = $1", [
+            receiverRib,
+        ]);
+        if (!receiverAccountId) {
             throw new ApiError(404, "Destination account not found");
         }
-        const to_account_id = targetCheck.rows[0].acc_id;
 
-        if (from_account_id === to_account_id) {
+
+        if (senderAccountId === receiverAccountId) {
             throw new ApiError(
                 400,
                 "Cannot transfer funds to the same account",
             );
         }
         const firstId =
-            from_account_id < to_account_id ? from_account_id : to_account_id;
+            senderAccountId < receiverAccountId ? senderAccountId : receiverAccountId;
         const secondId =
-            from_account_id < to_account_id ? to_account_id : from_account_id;
+            senderAccountId < receiverAccountId ? receiverAccountId : senderAccountId;
 
         const lockQuery = await pgClient.query(
             "SELECT acc_id, balance FROM accounts WHERE acc_id = $1 OR acc_id = $2 ORDER BY acc_id FOR UPDATE",
@@ -141,7 +136,7 @@ const transfer = async (
         lockQuery.rows.forEach((row) =>
             accountsMap.set(row.acc_id, parseFloat(row.balance)),
         );
-        const sourceBalance = accountsMap.get(from_account_id);
+        const sourceBalance = accountsMap.get(senderAccountId);
         if (sourceBalance === undefined) {
             throw new ApiError(
                 404,
@@ -150,8 +145,8 @@ const transfer = async (
         }
 
         const ownershipCheck = await pgClient.query(
-            "SELECT 1 FROM accounts WHERE acc_id = $1 AND owner_id = $2",
-            [from_account_id, user.user_id],
+            "SELECT 1 FROM accounts WHERE acc_id = $1 AND user_id = $2",
+            [senderAccountId, user.userId],
         );
         if (ownershipCheck.rows.length === 0) {
             throw new ApiError(403, "Access denied to source account");
@@ -161,37 +156,39 @@ const transfer = async (
             throw new ApiError(400, "Insufficient funds");
         }
 
-        if (!accountsMap.has(to_account_id)) {
+        if (!accountsMap.has(receiverAccountId)) {
             throw new ApiError(404, "Destination account not found");
         }
 
-        const updateSender = await pgClient.query(
+        const {rows: [{balance: newBalance}]} = await pgClient.query(
             "UPDATE accounts SET balance = balance - $1 WHERE acc_id = $2 RETURNING balance",
-            [amount, from_account_id],
+            [amount, senderAccountId],
         );
         await pgClient.query(
             "UPDATE accounts SET balance = balance + $1 WHERE acc_id = $2",
-            [amount, to_account_id],
+            [amount, receiverAccountId],
         );
-        const txResult = await pgClient.query(
-            "INSERT INTO transactions (from_account_id, to_account_id, type, amount) VALUES ($1, $2, $3, $4) RETURNING tran_id",
-            [from_account_id, to_account_id, "TRANSFER", amount],
+        const {
+            rows: [{ tran_id: transactionId }],
+        } = await pgClient.query(
+            "INSERT INTO transactions (sender_acc_id, receiver_acc_id, type, amount) VALUES ($1, $2, $3, $4) RETURNING tran_id",
+            [senderAccountId, receiverAccountId, "TRANSFER", amount],
         );
 
         await pgClient.query("COMMIT");
 
         return {
-            transfer_id: txResult.rows.tran_id,
-            new_balance: updateSender.rows.balance,
+            transactionId,
+            newBalance,
         };
-    } catch (e) {
+    } catch (err) {
         try {
             await pgClient.query("ROLLBACK");
         } catch (rollbackError) {
             console.error("Rollback failed:", rollbackError);
         }
-        if (e instanceof ApiError) {
-            throw e;
+        if (err instanceof ApiError) {
+            throw err;
         }
         throw new ApiError(500, "Transfer transaction failed");
     } finally {

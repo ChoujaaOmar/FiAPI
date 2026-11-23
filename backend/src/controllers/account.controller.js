@@ -1,36 +1,34 @@
 import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 import Send from "../utils/Send.js";
 import accountService from "../services/account.service.js";
-
+import env from "../config/env.config.js"
 
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
-    const { pin, account_number, balance} = req.body || {};
-
-    
-
-    const data = await accountService.createAccount(
+    const { pin, balance, nickname, currency=env.CURRENCY} = req.body || {};
+ const data = await accountService.createAccount(
         user,
         pin,
-        account_number,
         balance,
+        nickname,
+        currency,
     );
 
     Send.res(res, {
         status: 201,
-        message: `Successfully created the account ${data.account_number}`,
-        data: data,
+        message: `Successfully created the account ${data.accNumber}`,
+        data,
     });
 });
 
 const getAccount = asyncHandler(async (req, res, next) => {
-    const { acc_id } = req.params || {};
+    const { accId } = req.params || {};
     const user = req.user;
 
-    const data = await accountService.getAccount(user, acc_id);
+    const data = await accountService.getAccount(user, accId);
     Send.res(res, {
         status: 200,
-        data: data,
+        data,
     });
 });
 
