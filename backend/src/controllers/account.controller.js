@@ -5,10 +5,9 @@ import env from "../config/env.config.js"
 
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
-    const { pin, balance, nickname, currency=env.CURRENCY} = req.body || {};
+    const { balance, nickname, currency=env.CURRENCY} = req.body || {};
  const data = await accountService.createAccount(
         user,
-        pin,
         balance,
         nickname,
         currency,
