@@ -2,10 +2,11 @@ import express from "express";
 
 import controller from "../../controllers/account.controller.js";
 import authenticate from "../../middlewares/auth.middleware.js";
-
+import {validateBody} from "../../middlewares/validate.middleware.js"
+import { accountSchema } from "../../schemas/account.schema.js";
 const router = express.Router();
 
-router.post("/", /*zod validator*/ authenticate, controller.createAccount);
+router.post("/", validateBody(accountSchema), authenticate, controller.createAccount);
 router.get("/:accId", /*zod validator*/ authenticate, controller.getAccount);
 
 export default router;

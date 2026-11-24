@@ -2,7 +2,7 @@ export default function formatZodError(err) {
     return err.issues.map((issue) => {
         const field = issue.path[0];
 
-        if (issue.code === "invalid_type" && issue.received === "undefined") {
+        if (issue.code === "invalid_type" && issue.received === undefined) {
             return { field, message: `${field} is required!` };
         }
 

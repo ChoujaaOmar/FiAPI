@@ -3,13 +3,14 @@ import bcrypt from "bcrypt";
 import ApiError from "../utils/ApiError.js";
 import generateRib from "../utils/generateRib.js";
 import extractAcccountNumber from "../utils/extractAccountNumber.js";
+import generatePin from "../utils/generatePin.js";
 const createAccount = async (
     user,
-    pin,
     balance = 0,
     nickname,
     currency,
 ) => {
+    const pin = generatePin()
     const pinHash = await bcrypt.hash(pin, 10);
     const rib = await generateRib();
     const client = await pool.connect();
@@ -41,6 +42,7 @@ const createAccount = async (
         const data = {
             accId,
             nickname,
+            pin,
             accNumber: extractAcccountNumber(rib),
             rib,
             balance,
