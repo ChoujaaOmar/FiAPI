@@ -23,7 +23,7 @@ const createAccount = asyncHandler(async (req, res, next) => {
 const getAccount = asyncHandler(async (req, res, next) => {
     const { accId } = req.params || {};
     const user = req.user;
-
+   
     const data = await accountService.getAccount(user, accId);
     Send.res(res, {
         status: 200,
