@@ -95,12 +95,12 @@ const getUser = async ({ email, userId }) => {
         throw new ApiError(404, "User not found!");
     }
     let { rows: accounts } = await query(
-        "SELECT nackname, rib, acc_id FROM accounts WHERE user_id=$1",
+        "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
         [userId],
     );
     if (accounts.length !== 0) {
         accounts = accounts.map((acc) => ({
-            nackname: acc.nackname,
+            nickname: acc.nickname,
             rib: acc.rib,
             accId: acc.acc_id,
         }));
