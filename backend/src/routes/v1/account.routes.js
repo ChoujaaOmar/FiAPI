@@ -8,5 +8,5 @@ const router = express.Router();
 
 router.post("/", validateBody(accountSchema), authenticate, controller.createAccount);
 router.get("/:accId", /*zod validator*/ authenticate, controller.getAccount);
-
+router.delete("/:accId", authenticate, controller.deleteAccount)
 export default router;

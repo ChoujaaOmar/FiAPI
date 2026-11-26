@@ -4,6 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import generateRib from "../utils/generateRib.js";
 import extractAcccountNumber from "../utils/extractAccountNumber.js";
 import generatePin from "../utils/generatePin.js";
+import parseNumber from "../utils/parseNumber.js";
 const createAccount = async (
     user,
     balance = 0,
@@ -85,4 +86,28 @@ const getAccount = async (user, accId) => {
     return data;
 };
 
-export default { createAccount, getAccount };
+const deleteAccount = async (user, accId, pin) => {
+ const {
+     rows: [account],
+ } = await query(
+     "SELECT balance, pin_hash FROM accounts WHERE acc_id=$1 AND user_id=$2",
+     [accId, user.userId],
+    );
+    if (!account) {
+        throw new ApiError(404, "Account not found");
+    }
+    const isPinValid = await bcrypt.compare(pin, account.pin_hash);
+    if (!isPinValid) {
+        throw new ApiError(400, "Invalid pin");
+    }
+ if (parseNumber(account.balance) !== 0) {
+     throw new ApiError(400, "This account contains money");
+ }
+    const {rows: [{nickname: deletedAccount}]} = await query(
+        "DELETE FROM accounts WHERE acc_id=$1 AND user_id=$2 RETURNING nickname",
+        [accId, user.userId],
+    );
+    return deletedAccount;
+};
+
+export default { createAccount, getAccount , deleteAccount};
