@@ -4,7 +4,10 @@ import ApiError from "./ApiError.js";
 
 
 export const verifyPin = async (accId, pin) => {
-  
+    if(!pin){
+        throw new ApiError(400, "Pin is required!");
+    }
+
     const results = await query(
         "SELECT pin_hash FROM accounts WHERE acc_id=$1",
         [accId],
@@ -15,7 +18,7 @@ export const verifyPin = async (accId, pin) => {
     }
     const isValide = await bcrypt.compare(pin, results.rows[0].pin_hash);
     if (!isValide) {
-        throw new ApiError(401, "Invalid credentials!");
+        throw new ApiError(401, "Invalid Pin!");
     }
     return;
 };
