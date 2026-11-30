@@ -1,5 +1,5 @@
 import env from "../config/env.config.js";
-import generate16Digits from "../utils/generate16digits.js";
+import generateNDigits from "./generateNdigits.js";
 import { query } from "../config/postgres.config.js";
 import crypto from "crypto"
 const generateRib = async () => {
@@ -13,7 +13,7 @@ const generateRib = async () => {
         "0",
     );
     while (attempts < maxAttempts) {
-        accountNumber =  generate16Digits();
+        accountNumber =  generateNDigits(16);
         
         rib = BANK_CODE + BRANCH_CODE + accountNumber + CKECK_KEY;
    
