@@ -1,7 +1,7 @@
 import express from "express";
 import v1Routers from "./src/routes/v1/index.routes.js";
 import errorHandler from "./src/middlewares/errorHandler.middleware.js";
-import requestLogger from "./requestLogger.js";
+import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 
 const app = express();
 

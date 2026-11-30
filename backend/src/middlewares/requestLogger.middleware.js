@@ -9,7 +9,7 @@ const __dirname = path.dirname(__filename);
 
 const requestLogger = (req, res, next) => {
 
-    const requestLogFile = path.join(__dirname, "logs", "requests.log");
+    const requestLogFile = path.join(__dirname,"../..", "logs", "requests.log");
     fs.mkdirSync(path.dirname(requestLogFile), {recursive: true})
     const time = Date().split(" ").slice(0, 5).join(" ");
     const start = Date.now();
