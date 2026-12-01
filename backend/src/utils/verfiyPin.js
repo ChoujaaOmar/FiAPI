@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 import ApiError from "./ApiError.js";
 
 
-export const verifyPin = async (accId, pin) => {
+export const verifyPin = async(async (accId, pin) => {
     if(!pin){
         throw new ApiError(400, "Pin is required!");
     }
@@ -21,5 +21,5 @@ export const verifyPin = async (accId, pin) => {
         throw new ApiError(401, "Invalid Pin!");
     }
     return;
-};
+});
 

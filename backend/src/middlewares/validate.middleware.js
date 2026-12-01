@@ -1,9 +1,10 @@
 import ApiError from "../utils/ApiError.js";
 
 import formatZodError from "../utils/formatZodError.js";
+import asyncHandler from "./asyncHandler.middleware.js";
 
 export  function validateBody(schema){
-    return (req, res, next)=>{
+    return asyncHandler((req, res, next)=>{
         const result = schema.safeParse(req.body)
         if(!result.success){
             const errors = formatZodError(result.error)
@@ -11,10 +12,10 @@ export  function validateBody(schema){
         }
         req.body = result.data
         next()
-    }
+    })
 }
 export  function validateParams(schema){
-    return (req, res, next)=>{
+    return asyncHandler((req, res, next)=>{
         const result = schema.safeParse(req.params)
          if (!result.success) {
              const errors = formatZodError(result.error);
@@ -27,10 +28,10 @@ export  function validateParams(schema){
          }
         req.params = result.data
         next()
-    }
+    })
 }
 export  function validateQuery(schema){
-    return (req, res, next)=>{
+    return asyncHandler((req, res, next)=>{
         const result = schema.safeParse(req.query)
         if (!result.success) {
             const errors = formatZodError(result.error);
@@ -43,5 +44,5 @@ export  function validateQuery(schema){
         }
         req.valideQuery = result.data
         next()
-    }
+    })
 }
