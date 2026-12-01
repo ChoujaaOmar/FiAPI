@@ -2,7 +2,8 @@ import env from "../config/env.config.js";
 import generateNDigits from "./generateNdigits.js";
 import { query } from "../config/postgres.config.js";
 import crypto from "crypto"
-const generateRib = async () => {
+import asyncHandler from "../middlewares/asyncHandler.middleware.js";
+const generateRib =asyncHandler( async () => {
     let attempts = 0;
     const maxAttempts = 10;
     let rib = "";
@@ -33,6 +34,6 @@ const generateRib = async () => {
         500,
         "Unable to generate a unique RIB. Please try again.",
     );
-};
+});
 
 export default generateRib;

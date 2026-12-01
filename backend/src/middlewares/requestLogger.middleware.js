@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import asyncHandler from "./asyncHandler.middleware";
 // import generateNDigits from "../src/utils/generateNdigits";
 
 const __filename = fileURLToPath(import.meta.url);
