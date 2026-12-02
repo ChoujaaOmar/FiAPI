@@ -1,8 +1,6 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import asyncHandler from "./asyncHandler.middleware";
-// import generateNDigits from "../src/utils/generateNdigits";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,7 +23,7 @@ const requestLogger = (req, res, next) => {
         const line = `${time} ${method} ${url} ${durationMs}ms ${status}\n`;
         fs.appendFile(requestLogFile, line, (err) => {
             if (err) console.log(err);
-            else console.log(line);
+            else console.log("Request: ", line);
         });
     });
 
