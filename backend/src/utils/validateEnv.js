@@ -8,7 +8,7 @@ const validateEnv = (env) => {
         const details = formatZodError(results.error)
         console.log('Invalid Environment Variables: \n')
         details.forEach(({field, message}) => {
-            console.log(field, ": ", message)
+            console.log(field, "+> ", message)
         });
         process.exit(1);
     }

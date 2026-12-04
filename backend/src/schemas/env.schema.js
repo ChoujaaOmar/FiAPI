@@ -13,9 +13,9 @@ const envSchema = z.object({
     JWT_ACCESS_SECRET: z
         .string()
         .min(16, "JWT_ACCESS_SECRET must be at least 16 chars."),
-    BANK_CODE: z.coerce.string(),
-    BRANCH_CODE: z.coerce.string(),
-    RIB_CHECK_KEY: z.coerce.string(),
+    BANK_CODE: z.coerce.string().length(3),
+    BRANCH_CODE: z.coerce.string().length(3),
+    RIB_CHECK_KEY: z.coerce.string().length(2),
     DEFAULT_CURRENCY: z.coerce.string().length(3).default("MAD"),
 });
 
