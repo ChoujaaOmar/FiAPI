@@ -2,11 +2,14 @@ import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 import Send from "../utils/Send.js";
 import accountService from "../services/account.service.js";
 import env from "../config/env.config.js";
-import { query } from "../config/postgres.config.js";
 
 const createAccount = asyncHandler(async (req, res, next) => {
     const user = req.user;
-    const { balance, nickname, currency = env.CURRENCY } = req.body || {};
+    const {
+        balance,
+        nickname,
+        currency = env.DEFAULT_CURRENCY,
+    } = req.body || {};
     const data = await accountService.createAccount(
         user,
         balance,
