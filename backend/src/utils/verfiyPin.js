@@ -1,9 +1,10 @@
 import { query } from "../config/postgres.config.js";
 import bcrypt from "bcrypt";
 import ApiError from "./ApiError.js";
+import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
 
-export const verifyPin = async(async (accId, pin) => {
+export const verifyPin = asyncHandler(async (accId, pin) => {
     if(!pin){
         throw new ApiError(400, "Pin is required!");
     }
