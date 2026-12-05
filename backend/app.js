@@ -3,11 +3,17 @@ import v1Routers from "./src/routes/v1/index.routes.js";
 import errorHandler from "./src/middlewares/errorHandler.middleware.js";
 import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import errorLogger from "./src/middlewares/errorLogger.middleware.js";
-
+import cors from "cors";
 const app = express();
 
 //helmet
 //cors
+app.use(
+    cors({
+        origin: true,
+        credentials: true,
+    }),
+);
 //rate limiting
 //body parser
 app.use(express.urlencoded({ extended: true }));
