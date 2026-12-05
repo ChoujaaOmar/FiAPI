@@ -2,6 +2,7 @@ import Send from "../utils/Send.js";
 import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
 import service from "../services/user.service.js";
+import ApiError from "../utils/ApiError.js";
 
 const register = asyncHandler(async (req, res, next) => {
     const { firstName, lastName, email, cin, password } = req.body || {};
@@ -22,20 +23,28 @@ const register = asyncHandler(async (req, res, next) => {
 
 const login = asyncHandler(async (req, res, next) => {
     const { email, password } = req.body || {};
-    const tokens = await service.login(email, password);
+    const { accessToken, refreshToken } = await service.login(email, password);
+
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        path: "/api/v1/auth/refresh",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        // secure: true,
+        // sameSite: ,
+    });
     Send.res(res, {
         status: 200,
-        data: tokens,
+        data: { accessToken },
         message: "seccussfully login!",
     });
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-    const { refreshToken } = req.body || {};
-    const accessToken = await service.refreshAccessToken(refreshToken);
+    const { refreshToken } = req.cookies || {};
+    const data = await service.refreshAccessToken(refreshToken);
     Send.res(res, {
         status: 200,
-        data: accessToken,
+        data,
         message: "Access token refreshed successfully!",
     });
 });
@@ -52,7 +61,7 @@ const getUser = asyncHandler(async (req, res, next) => {
 });
 
 const deleteUser = asyncHandler(async (req, res, next) => {
-    let {userId} = req.user;
+    let { userId } = req.user;
     await service.deleteUser(userId);
     Send.res(res, {
         status: 200,
