@@ -67,7 +67,7 @@ const login = async (email, password) => {
 
 const refreshAccessToken = async (refreshToken) => {
     if (!refreshToken) {
-        throw new ApiError(400, "Refresh token is required!");
+        throw new ApiError(401, "No Refresh token, try login!");
     }
     const { userId, email, fullName } = jwt.verify(
         refreshToken,

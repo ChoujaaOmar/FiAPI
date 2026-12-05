@@ -2,6 +2,7 @@ import Send from "../utils/Send.js";
 import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
 import service from "../services/user.service.js";
+import ApiError from "../utils/ApiError.js";
 
 const register = asyncHandler(async (req, res, next) => {
     const { firstName, lastName, email, cin, password } = req.body || {};
@@ -39,11 +40,11 @@ const login = asyncHandler(async (req, res, next) => {
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-    const { refreshToken } = req.body || {};
-    const accessToken = await service.refreshAccessToken(refreshToken);
+    const { refreshToken } = req.cookies || {};
+    const data = await service.refreshAccessToken(refreshToken);
     Send.res(res, {
         status: 200,
-        data: accessToken,
+        data,
         message: "Access token refreshed successfully!",
     });
 });
