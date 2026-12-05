@@ -4,8 +4,13 @@ import errorHandler from "./src/middlewares/errorHandler.middleware.js";
 import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import errorLogger from "./src/middlewares/errorLogger.middleware.js";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 const app = express();
 
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(cookieParser());
 //helmet
 //cors
 app.use(
@@ -14,10 +19,10 @@ app.use(
         credentials: true,
     }),
 );
+
 //rate limiting
-//body parser
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+
+
 
 app.use(requestLogger);
 //routes
