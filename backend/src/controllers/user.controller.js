@@ -28,7 +28,7 @@ const login = asyncHandler(async (req, res, next) => {
     res.cookie("refreshToken", refreshToken, {
         httpOnly: true,
         path: "/api/v1/auth/refresh",
-        maxAge: 2 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
         // secure: true,
         // sameSite: ,
     });
