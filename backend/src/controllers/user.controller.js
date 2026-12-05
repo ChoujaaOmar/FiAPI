@@ -22,10 +22,18 @@ const register = asyncHandler(async (req, res, next) => {
 
 const login = asyncHandler(async (req, res, next) => {
     const { email, password } = req.body || {};
-    const tokens = await service.login(email, password);
+    const { accessToken, refreshToken } = await service.login(email, password);
+
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        path: "/api/v1/auth/refresh",
+        maxAge: 2 * 24 * 60 * 60 * 1000,
+        // secure: true,
+        // sameSite: ,
+    });
     Send.res(res, {
         status: 200,
-        data: tokens,
+        data: { accessToken },
         message: "seccussfully login!",
     });
 });
@@ -52,7 +60,7 @@ const getUser = asyncHandler(async (req, res, next) => {
 });
 
 const deleteUser = asyncHandler(async (req, res, next) => {
-    let {userId} = req.user;
+    let { userId } = req.user;
     await service.deleteUser(userId);
     Send.res(res, {
         status: 200,
