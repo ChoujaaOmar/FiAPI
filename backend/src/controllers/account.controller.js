@@ -4,14 +4,14 @@ import accountService from "../services/account.service.js";
 import env from "../config/env.config.js";
 
 const createAccount = asyncHandler(async (req, res, next) => {
-    const user = req.user;
+    const userId = req.userId;
     const {
         balance,
         nickname,
         currency = env.DEFAULT_CURRENCY,
     } = req.body || {};
     const data = await accountService.createAccount(
-        user,
+        userId,
         balance,
         nickname,
         currency,
@@ -26,9 +26,9 @@ const createAccount = asyncHandler(async (req, res, next) => {
 
 const getAccount = asyncHandler(async (req, res, next) => {
     const { accId } = req.params || {};
-    const user = req.user;
+    const userId = req.userId;
 
-    const data = await accountService.getAccount(user, accId);
+    const data = await accountService.getAccount(userId, accId);
     Send.res(res, {
         status: 200,
         data,
@@ -38,8 +38,8 @@ const getAccount = asyncHandler(async (req, res, next) => {
 const deleteAccount = asyncHandler(async (req, res, next) => {
     const { accId} = req.params || {};
     const {pin} = req.body || {};
-    const user = req.user;
-   const deletedAccount = await accountService.deleteAccount(user, accId, pin);
+    const userId = req.userId;
+   const deletedAccount = await accountService.deleteAccount(userId, accId, pin);
     Send.res(res, {
         status: 200,
         message: `Successfully deleted your account:  ${deletedAccount}`,

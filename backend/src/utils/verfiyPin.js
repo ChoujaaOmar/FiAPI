@@ -4,7 +4,7 @@ import ApiError from "./ApiError.js";
 import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
 
-export const verifyPin = asyncHandler(async (accId, pin) => {
+export const verifyPin = async (accId, pin) => {
     if(!pin){
         throw new ApiError(400, "Pin is required!");
     }
@@ -21,6 +21,6 @@ export const verifyPin = asyncHandler(async (accId, pin) => {
     if (!isValide) {
         throw new ApiError(401, "Invalid Pin!");
     }
-    return;
-});
+    return true;
+};
 

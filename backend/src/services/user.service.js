@@ -46,8 +46,6 @@ const login = async (email, password) => {
     const accessToken = jwt.sign(
         {
             userId: user.user_id,
-            email,
-            fullName: `${user.first_name} ${user.last_name}`,
         },
         env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
@@ -55,8 +53,6 @@ const login = async (email, password) => {
     const refreshToken = jwt.sign(
         {
             userId: user.user_id,
-            email,
-            fullName: `${user.first_name} ${user.last_name}`,
         },
         env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" },
@@ -69,27 +65,22 @@ const refreshAccessToken = async (refreshToken) => {
     if (!refreshToken) {
         throw new ApiError(401, "No Refresh token, try login!");
     }
-    const { userId, email, fullName } = jwt.verify(
-        refreshToken,
-        env.JWT_REFRESH_SECRET,
-    );
+    const { userId } = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
     const accessToken = jwt.sign(
         {
             userId,
-            email,
-            fullName,
         },
         env.JWT_ACCESS_SECRET,
         { expiresIn: "15m" },
     );
     return { accessToken };
 };
-const getUser = async ({ email, userId }) => {
+const getUser = async (userId) => {
     const {
         rows: [user],
     } = await query(
-        "SELECT first_name, last_name, cin ,num_accounts FROM users WHERE email=$1 AND user_id=$2",
-        [email, userId],
+        "SELECT first_name, last_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
+        [userId],
     );
     if (!user) {
         throw new ApiError(404, "User not found!");
@@ -111,7 +102,7 @@ const getUser = async ({ email, userId }) => {
             fullName: user.first_name + " " + user.last_name,
             cin: user.cin,
             userId,
-            email,
+            email: user.email,
             numberAccounts: user.num_accounts,
             accounts,
         };
@@ -141,7 +132,9 @@ const deleteUser = async (userId) => {
         if (NotEmptyAccounts.length !== 0) {
             throw new ApiError(
                 500,
-                "We can't delete because there are accounts with money",undefined,NotEmptyAccounts,
+                "We can't delete because there are accounts with money",
+                undefined,
+                NotEmptyAccounts,
             );
         }
         for (let account of accounts) {

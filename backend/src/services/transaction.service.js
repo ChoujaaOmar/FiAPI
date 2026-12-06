@@ -3,7 +3,7 @@ import { verifyPin } from "../utils/verfiyPin.js";
 import { pool } from "../config/postgres.config.js";
 import ApiError from "../utils/ApiError.js";
 
-const deposit = async (user, accId, amount, pin) => {
+const deposit = async (userId, accId, amount, pin) => {
 
     await verifyPin(accId , pin);
     const pgClient = await pool.connect();
@@ -12,7 +12,7 @@ const deposit = async (user, accId, amount, pin) => {
         await pgClient.query("BEGIN");
         const {rows: [{balance: newBalance}]} = await pgClient.query(
             "UPDATE accounts SET balance= balance + $1 WHERE acc_id=$2 AND user_id=$3 RETURNING balance",
-            [amount, accId, user.userId],
+            [amount, accId, userId],
         );
         if (!newBalance) {
             throw new ApiError(404, "Account not found or access denied");
@@ -39,7 +39,7 @@ const deposit = async (user, accId, amount, pin) => {
     }
 };
 
-const withdraw = async (user, accId, amount, pin) => {
+const withdraw = async (userId, accId, amount, pin) => {
     await verifyPin( accId,  pin);
     const pgClient = await pool.connect();
 
@@ -47,7 +47,7 @@ const withdraw = async (user, accId, amount, pin) => {
         await pgClient.query("BEGIN");
         const {rows: [{balance}]} = await pgClient.query(
             "SELECT balance FROM accounts WHERE acc_id = $1 AND user_id = $2 FOR UPDATE",
-            [accId, user.userId],
+            [accId, userId],
         );
 
         if (!balance) {
@@ -61,7 +61,7 @@ const withdraw = async (user, accId, amount, pin) => {
 
         const {rows: [{balance: newBalance}]} = await pgClient.query(
             "UPDATE accounts SET balance= balance - $1 WHERE acc_id=$2 AND user_id=$3 AND balance >= $1 RETURNING balance",
-            [amount, accId, user.userId],
+            [amount, accId, userId],
         );
 
         await pgClient.query(
@@ -93,14 +93,14 @@ const withdraw = async (user, accId, amount, pin) => {
 };
 
 const transfer = async (
-    user,
+    userId,
     senderAccountId,
     receiverRib,
     amount,
     pin,
 ) => {
 
-    verifyPin(senderAccountId, pin)
+   await verifyPin(senderAccountId, pin)
     const pgClient = await pool.connect();
 
     try {
@@ -146,7 +146,7 @@ const transfer = async (
 
         const ownershipCheck = await pgClient.query(
             "SELECT 1 FROM accounts WHERE acc_id = $1 AND user_id = $2",
-            [senderAccountId, user.userId],
+            [senderAccountId, userId],
         );
         if (ownershipCheck.rows.length === 0) {
             throw new ApiError(403, "Access denied to source account");

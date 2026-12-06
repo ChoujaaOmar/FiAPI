@@ -6,7 +6,7 @@ import extractAcccountNumber from "../utils/extractAccountNumber.js";
 import generatePin from "../utils/generatePin.js";
 import parseNumber from "../utils/parseNumber.js";
 const createAccount = async (
-    user,
+    userId,
     balance = 0,
     nickname,
     currency,
@@ -22,7 +22,7 @@ const createAccount = async (
             rows: [{acc_id : accId}],
         } = await client.query(
             "INSERT INTO accounts ( nickname, user_id, rib,currency, pin_hash, balance) VALUES ($1, $2, $3, $4, $5,$6) RETURNING  acc_id",
-            [nickname, user.userId, rib, currency, pinHash, balance],
+            [nickname, userId, rib, currency, pinHash, balance],
         );
         if (!accId) {
             throw new ApiError(500, "Failed to create the account.");
@@ -36,7 +36,7 @@ const createAccount = async (
         }
         await client.query(
             "UPDATE users SET num_accounts=num_accounts+1 WHERE user_id=$1",
-            [user.userId],
+            [userId],
         );
 
         await client.query("COMMIT");
@@ -66,19 +66,18 @@ const createAccount = async (
     }
 };
 
-const getAccount = async (user, accId) => {
+const getAccount = async (userId, accId) => {
     const {
         rows: [account],
     } = await query(
         "SELECT rib, balance, nickname, currency FROM accounts WHERE acc_id=$1 AND user_id=$2",
-        [accId, user.userId],
+        [accId, userId],
     );
     if (!account) {
         throw new ApiError(404, "Account not found");
     }
     const data = {
         accId,
-        fullName: user.fullName,
         accNumber: extractAcccountNumber(account.rib),
         ...account,
     };
@@ -86,12 +85,12 @@ const getAccount = async (user, accId) => {
     return data;
 };
 
-const deleteAccount = async (user, accId, pin) => {
+const deleteAccount = async (userId, accId, pin) => {
  const {
      rows: [account],
  } = await query(
      "SELECT balance, pin_hash FROM accounts WHERE acc_id=$1 AND user_id=$2",
-     [accId, user.userId],
+     [accId, userId],
     );
     if (!account) {
         throw new ApiError(404, "Account not found");
@@ -105,7 +104,7 @@ const deleteAccount = async (user, accId, pin) => {
  }
     const {rows: [{nickname: deletedAccount}]} = await query(
         "DELETE FROM accounts WHERE acc_id=$1 AND user_id=$2 RETURNING nickname",
-        [accId, user.userId],
+        [accId, userId],
     );
     return deletedAccount;
 };

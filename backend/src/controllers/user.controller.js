@@ -2,7 +2,6 @@ import Send from "../utils/Send.js";
 import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
 import service from "../services/user.service.js";
-import ApiError from "../utils/ApiError.js";
 
 const register = asyncHandler(async (req, res, next) => {
     const { firstName, lastName, email, cin, password } = req.body || {};
@@ -50,9 +49,9 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 });
 
 const getUser = asyncHandler(async (req, res, next) => {
-    let user = req.user;
+    let userId = req.userId;
 
-    const data = await service.getUser(user);
+    const data = await service.getUser(userId);
     return Send.res(res, {
         status: 200,
         data,
@@ -61,7 +60,7 @@ const getUser = asyncHandler(async (req, res, next) => {
 });
 
 const deleteUser = asyncHandler(async (req, res, next) => {
-    let { userId } = req.user;
+    const userId = req.userId;
     await service.deleteUser(userId);
     Send.res(res, {
         status: 200,

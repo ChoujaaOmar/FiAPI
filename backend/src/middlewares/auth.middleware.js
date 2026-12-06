@@ -16,8 +16,8 @@ const authenticate = asyncHandler((req, res, next) => {
 
     const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
-    req.user = decoded;
+    const {userId} = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    req.userId = userId;
     return next();
 });
 

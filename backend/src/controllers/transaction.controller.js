@@ -6,8 +6,8 @@ import transactionService from "../services/transaction.service.js";
 
 const deposit = asyncHandler(async (req, res, next) => {
     const { accId, amount, pin  } = req.body || {};
-    const user = req.user;
-    const data = transactionService.deposit(user, accId, amount, pin);
+    const userId = req.userId;
+    const data = transactionService.deposit(userId, accId, amount, pin);
     return Send.res(res, {
         status: 200,
         message: "deposit transaction successful",
@@ -17,9 +17,10 @@ const deposit = asyncHandler(async (req, res, next) => {
 
 const withdraw = asyncHandler(async (req, res, next) => {
     const { accId, amount, pin } = req.body || {};
-    const user = req.user;
+    const userId = req.userId;
 
-    const data = await transactionService.withdraw(user, accId, amount, pin);
+
+    const data = await transactionService.withdraw(userId, accId, amount, pin);
     return Send.res(res, {
         status: 200,
         message: "Withdrawal transaction successful",
@@ -29,10 +30,11 @@ const withdraw = asyncHandler(async (req, res, next) => {
 
 const transfer = asyncHandler(async (req, res, next) => {
     const { senderAccountId, receiverRib, amount, pin } = req.body || {};
-    const user = req.user;
+     const userId = req.userId;
+
 
     const data = await transactionService.transfer(
-        user,
+        userId,
         senderAccountId,
         receiverRib,
         amount,
