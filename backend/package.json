@@ -17,13 +17,15 @@
         "bcryptjs": "^3.0.3",
         "body-parser": "^2.3.0",
         "connect-mongo": "^6.0.0",
+        "connect-redis": "^11.0.0",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.6",
         "dotenv": "^17.4.2",
-        "express": "^5.2.1",
+        "express": "^5.3.0",
         "express-session": "^1.19.0",
         "graphql": "^16.14.2",
-        "helmet": "^8.2.0",
+        "helmet": "^8.3.1",
+        "ioredis": "^6.1.1",
         "joi": "^18.2.3",
         "jsonwebtoken": "^9.0.3",
         "mongoose": "^9.10.4",
@@ -35,5 +37,9 @@
         "pg": "^8.23.1",
         "redis": "^6.3.0",
         "zod": "^4.6.5"
+    },
+    "devDependencies": {
+        "supertest": "^7.3.2",
+        "vitest": "^5.1.2"
     }
 }
