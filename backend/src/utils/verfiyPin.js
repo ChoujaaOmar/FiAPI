@@ -1,14 +1,15 @@
 import { query } from "../config/postgres.config.js";
 import bcrypt from "bcrypt";
 import ApiError from "./ApiError.js";
-import asyncHandler from "../middlewares/asyncHandler.middleware.js";
 
 
 export const verifyPin = async (accId, pin) => {
     if(!pin){
         throw new ApiError(400, "Pin is required!");
     }
-
+    if (!accId){
+        throw new ApiError(400, "Account Id is missing!")
+    }
     const results = await query(
         "SELECT pin_hash FROM accounts WHERE acc_id=$1",
         [accId],
