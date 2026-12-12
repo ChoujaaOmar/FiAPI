@@ -105,7 +105,7 @@ const deleteAccount = async (userId, accId) => {
     const {
       rows: [{ nickname }],
     } = await pgClient.query(
-      "DELETE FROM accounts WHERE acc_id=$1 AND user_id=$2 RETURNING nickname, user_id",
+      "DELETE FROM accounts WHERE acc_id=$1 AND user_id=$2 RETURNING nickname",
       [accId, userId],
     );
     await pgClient.query(
