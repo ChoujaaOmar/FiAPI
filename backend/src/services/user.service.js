@@ -48,7 +48,7 @@ const login = async (email, password) => {
             userId: user.user_id,
         },
         env.JWT_ACCESS_SECRET,
-        { expiresIn: "15m" },
+        { expiresIn: "1d" }, //back to 15m
     );
     const refreshToken = jwt.sign(
         {
@@ -71,7 +71,7 @@ const refreshAccessToken = async (refreshToken) => {
             userId,
         },
         env.JWT_ACCESS_SECRET,
-        { expiresIn: "15m" },
+        { expiresIn: "1d" }, //back to 15m
     );
     return { accessToken };
 };

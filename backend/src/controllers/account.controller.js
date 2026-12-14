@@ -37,13 +37,12 @@ const getAccount = asyncHandler(async (req, res, next) => {
 
 const deleteAccount = asyncHandler(async (req, res, next) => {
     const { accId} = req.params || {};
-    const {pin} = req.body || {};
     const userId = req.userId;
-   const deletedAccount = await accountService.deleteAccount(userId, accId, pin);
+   const nickname = await accountService.deleteAccount(userId, accId);
     Send.res(res, {
         status: 200,
-        message: `Successfully deleted your account:  ${deletedAccount}`,
+        message: `Successfully deleted your account:  ${nickname}`,
     });
 });
 
-export default { createAccount, getAccount, deleteAccount }; 
+export default { createAccount, getAccount, deleteAccount };
