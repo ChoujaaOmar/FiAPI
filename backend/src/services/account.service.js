@@ -90,7 +90,7 @@ const deleteAccount = async (userId, accId) => {
     const {
       rows: [account],
     } = await pgClient.query(
-      "SELECT balance, pin_hash FROM accounts WHERE acc_id=$1 AND user_id=$2",
+      "SELECT balance FROM accounts WHERE acc_id=$1 AND user_id=$2",
       [accId, userId],
     );
 
@@ -101,6 +101,10 @@ const deleteAccount = async (userId, accId) => {
     if (parseNumber(account.balance) !== 0) {
       throw new ApiError(400, "This account contains money");
     }
+    await pgClient.query(
+      "DELETE FROM transactions WHERE (sender_acc_id=$1 OR receiver_acc_id=$1) AND type!='TRANSFER'",
+      [accId],
+    );
 
     const {
       rows: [{ nickname }],
@@ -125,7 +129,6 @@ const deleteAccount = async (userId, accId) => {
     if (e instanceof ApiError) {
       throw e;
     }
-    console.log("error happend on deleteAccount service: \n", e);
     throw new ApiError(500, "Failed to Delete Account!");
   } finally {
     pgClient.release();
