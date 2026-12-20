@@ -72,8 +72,8 @@ const login = async (email, password, oldRefreshToken) => {
     );
     if (oldRefreshToken) {
       const oldtokenHash = sha256(oldRefreshToken);
-      console.log("old refrech token ", oldRefreshToken);
-      console.log("new refrech token ", refreshToken);
+    //   console.log("old refrech token ", oldRefreshToken);
+    //   console.log("new refrech token ", refreshToken);
 
       await pgClient.query(
         "UPDATE refresh_tokens SET replaced_by_token_id=$3, revoked_at= now(), revoked_reason = 'rotated' WHERE user_id=$1 AND token_hash=$2 AND replaced_by_token_id IS NULL",
@@ -94,7 +94,7 @@ const login = async (email, password, oldRefreshToken) => {
     if (err instanceof ApiError) {
       throw err;
     }
-    console.log(err);
+    // console.log(err);
 
     throw new ApiError(500, "An internal error occurred.");
   } finally {
@@ -106,7 +106,7 @@ const refreshAccessToken = async (refreshToken) => {
   if (!refreshToken) {
     throw new ApiError(401, "No Refresh token, try login!");
   }
-  console.log("current refresh:", refreshToken)
+//   console.log("current refresh:", refreshToken)
   const { userId } = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
   const accessToken = jwt.sign(
     {
