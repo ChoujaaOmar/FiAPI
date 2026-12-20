@@ -5,6 +5,7 @@ import {
   accountsTable,
   transactionsTable,
   indexes,
+  refrechTokenTable,
 } from "./tables.config.js";
 
 const pool = new Pool({
@@ -24,6 +25,7 @@ const connect = async () => {
     await pgClient.query(usersTable);
     await pgClient.query(accountsTable);
     await pgClient.query(transactionsTable);
+    await pgClient.query(refrechTokenTable);
 
     for (const indexQuery of indexes) {
       await pgClient.query(indexQuery);
