@@ -39,10 +39,35 @@ const transactionsTable = `
     );
 `;
 
+const refrechTokenTable = `
+    CREATE TABLE IF NOT EXISTS refresh_tokens (
+
+    token_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID  NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+
+    expires_at TIMESTAMPTZ NOT NULL,
+    replaced_by_token_id UUID REFERENCES refresh_tokens(token_id),
+
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+
+    revoked_at TIMESTAMPTZ,
+    revoked_reason TEXT,
+
+    CONSTRAINT token_hash_not_empty CHECK(token_hash <> '')
+
+
+    )
+`;
+
 const indexes = [
-    "CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts(user_id);",
-    "CREATE INDEX IF NOT EXISTS idx_transactions_sender_account ON transactions(sender_acc_id);",
-    "CREATE INDEX IF NOT EXISTS idx_transactions_receiver_account ON transactions(receiver_acc_id);",
+  "CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts(user_id);",
+  "CREATE INDEX IF NOT EXISTS idx_transactions_sender_account ON transactions(sender_acc_id);",
+  "CREATE INDEX IF NOT EXISTS idx_transactions_receiver_account ON transactions(receiver_acc_id);",
+
+  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_hash ON refresh_tokens(token_hash)",
+  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_hash ON refresh_tokens(user_id)",
+  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_hash ON refresh_tokens(expires_at)"
 ];
 
-export { usersTable, accountsTable, transactionsTable, indexes };
+export { usersTable, accountsTable, transactionsTable, refrechTokenTable, indexes };
