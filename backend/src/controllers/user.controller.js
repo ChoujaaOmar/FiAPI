@@ -22,7 +22,7 @@ const register = asyncHandler(async (req, res, next) => {
 
 const login = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body || {};
-  const { refreshToken: oldRefreshToken } = req.cookies || {};
+  const { refreshToken : oldRefreshToken } = req.signedCookies || {};
   const { accessToken, refreshToken } = await service.login(
     email,
     password,
@@ -33,8 +33,9 @@ const login = asyncHandler(async (req, res, next) => {
     httpOnly: true,
     path: "/api/v1/auth/",
     maxAge: 7 * 24 * 60 * 60 * 1000,
+    signed: true,
     // secure: true,
-    // sameSite: ,
+    sameSite: 'strict',
   });
   Send.res(res, {
     status: 200,
@@ -44,7 +45,7 @@ const login = asyncHandler(async (req, res, next) => {
 });
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-  const { refreshToken } = req.cookies || {};
+  const { refreshToken } = req.signedCookies || {};
   const data = await service.refreshAccessToken(refreshToken);
   Send.res(res, {
     status: 200,

@@ -47,7 +47,7 @@ const refrechTokenTable = `
     token_hash TEXT NOT NULL UNIQUE,
 
     expires_at TIMESTAMPTZ NOT NULL,
-    replaced_by_token_id UUID REFERENCES refresh_tokens(token_id),
+    replaced_by_token_id UUID REFERENCES refresh_tokens(token_id) ON DELETE SET NULL,
 
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
 
