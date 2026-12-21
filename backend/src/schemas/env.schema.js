@@ -17,6 +17,9 @@ const envSchema = z.object({
     BRANCH_CODE: z.coerce.string().length(3),
     RIB_CHECK_KEY: z.coerce.string().length(2),
     DEFAULT_CURRENCY: z.coerce.string().length(3).default("MAD"),
+    COOKIE_SECRET:  z
+        .string()
+        .min(16, "COOKIE_SECRET must be at least 16 chars."),
 });
 
 

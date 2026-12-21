@@ -5,30 +5,28 @@ import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import errorLogger from "./src/middlewares/errorLogger.middleware.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import env from "./src/config/env.config.js";
 const app = express();
-
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(cookieParser());
+app.use(cookieParser(env.COOKIE_SECRET));
 //helmet
 //cors
 app.use(
-    cors({
-        origin: true,
-        credentials: true,
-    }),
+  cors({
+    origin: true,
+    credentials: true,
+  }),
 );
 
 //rate limiting
-
-
 
 app.use(requestLogger);
 //routes
 app.use("/api/v1", v1Routers);
 app.get("/api/health", (req, res) => {
-    res.status(200).json({ status: "success", message: "ok" });
+  res.status(200).json({ status: "success", message: "ok" });
 });
 
 app.use(errorLogger);
