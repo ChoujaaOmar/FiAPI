@@ -33,8 +33,9 @@ const login = asyncHandler(async (req, res, next) => {
     httpOnly: true,
     path: "/api/v1/auth/",
     maxAge: 7 * 24 * 60 * 60 * 1000,
+    signed: true,
     // secure: true,
-    // sameSite: ,
+    sameSite: 'strict',
   });
   Send.res(res, {
     status: 200,
