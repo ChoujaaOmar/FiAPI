@@ -107,6 +107,15 @@ const refreshAccessToken = async (refreshToken) => {
     throw new ApiError(401, "No Refresh token, try login!");
   }
   //   console.log("current refresh:", refreshToken)
+  const tokenHash = sha256(refreshToken);
+  const {
+    rows: [user],
+  } = await query(
+    "SELECT user_id FROM refresh_tokens WHERE token_hash=$1 AND expires_at > now() AND revoked_at IS NULL",[tokenHash]
+  );
+  if (!user) {
+    throw new ApiError(401, "This Token is Invalid or expired!");
+  }
   const { userId } = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
   const accessToken = jwt.sign(
     {
