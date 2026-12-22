@@ -10,11 +10,11 @@ import env from "./src/config/env.config.js";
 const app = express();
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json({limit: '29kb'}))
 app.use(cookieParser(env.COOKIE_SECRET));
 //helmet
 app.use(
-  helmet({
+  helmet({     
     hsts: false,
     // contentSecurityPolicy: {
     //   directives: {
@@ -34,6 +34,7 @@ app.use(
     credentials: true,
   }),
 );
+
 
 //rate limiting
 
