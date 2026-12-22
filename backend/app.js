@@ -4,14 +4,29 @@ import errorHandler from "./src/middlewares/errorHandler.middleware.js";
 import requestLogger from "./src/middlewares/requestLogger.middleware.js";
 import errorLogger from "./src/middlewares/errorLogger.middleware.js";
 import cors from "cors";
+import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import env from "./src/config/env.config.js";
 const app = express();
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json({limit: '29kb'}))
 app.use(cookieParser(env.COOKIE_SECRET));
 //helmet
+app.use(
+  helmet({     
+    hsts: false,
+    // contentSecurityPolicy: {
+    //   directives: {
+    //     defaultSrc: ["'self'"],
+    //     scriptSrc: ["'self'"],
+    //     imgSrc: ["'self'"],
+    //     styleSrc: ["'self'"],
+    //   },
+    // },
+    contentSecurityPolicy: false
+  }),
+);
 //cors
 app.use(
   cors({
@@ -19,6 +34,7 @@ app.use(
     credentials: true,
   }),
 );
+
 
 //rate limiting
 
