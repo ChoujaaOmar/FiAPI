@@ -8,13 +8,14 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import env from "./src/config/env.config.js";
 const app = express();
+import createLimiter from "./src/middlewares/rateLimiter.middleware.js";
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json({limit: '29kb'}))
+app.use(express.json({ limit: "29kb" }));
 app.use(cookieParser(env.COOKIE_SECRET));
 //helmet
 app.use(
-  helmet({     
+  helmet({
     hsts: false,
     // contentSecurityPolicy: {
     //   directives: {
@@ -24,7 +25,7 @@ app.use(
     //     styleSrc: ["'self'"],
     //   },
     // },
-    contentSecurityPolicy: false
+    contentSecurityPolicy: false,
   }),
 );
 //cors
@@ -35,8 +36,8 @@ app.use(
   }),
 );
 
-
 //rate limiting
+app.use("/api", createLimiter({ prefix: "api:" }));
 
 app.use(requestLogger);
 //routes
