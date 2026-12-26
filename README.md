@@ -102,4 +102,3 @@ backend/
     utils/        helpers
 frontend/         React + Vite starter (not built yet)
 ```
-
