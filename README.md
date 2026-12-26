@@ -103,10 +103,3 @@ backend/
 frontend/         React + Vite starter (not built yet)
 ```
 
-## Roadmap
-- [ ] Automated tests, including concurrent withdrawals
-- [ ] Stricter limits on login and PIN attempts
-- [ ] Refresh token rotation on every refresh, and logout
-- [ ] Transaction history endpoint that survives account closure
-- [ ] Currency checks on transfers
-- [ ] Docker Compose setup
