@@ -1,5 +1,5 @@
 import env from "../config/env.config.js";
-import generateNDigits from "./generateNdigits.js";
+import generateNDigits from "./generateNDigits.js";
 import { query } from "../config/postgres.config.js";
 import crypto from "crypto"
 const generateRib =async () => {
@@ -14,9 +14,9 @@ const generateRib =async () => {
     );
     while (attempts < maxAttempts) {
         accountNumber =  generateNDigits(16);
-        
+
         rib = BANK_CODE + BRANCH_CODE + accountNumber + CKECK_KEY;
-   
+
         const { rowCount } = await query(
             "SELECT rib FROM accounts WHERE rib=$1 ",
             [rib],
