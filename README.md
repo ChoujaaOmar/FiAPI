@@ -94,11 +94,12 @@ backend/
   app.js, server.js
   src/
     config/       database, Redis, environment
+    lib/          cache
     routes/v1/    endpoints
     controllers/  request handling
     services/     business logic and SQL
-    middlewares/  auth, validation, rate limiting, logging
+    middlewares/  auth, validation, rate limiting, logging, error handling
     schemas/      Zod schemas
-    utils/        helpers
+    utils/        helpersj
 frontend/         React + Vite starter (not built yet)
 ```
