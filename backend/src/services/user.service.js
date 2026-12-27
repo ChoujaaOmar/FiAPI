@@ -1,13 +1,16 @@
-import ApiError from "../utils/ApiError.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 
-import { pool, query } from "../config/postgres.config.js";
-import env from "../config/env.config.js";
-import parseNumber from "../utils/parseNumber.js";
-import sha256 from "../utils/sha256.js";
+import { AppError } from "../errors/AppError.js";
+import { pool, query } from "../lib/postgres.js";
+import { env } from "../config/env.config.js";
 
-const register = async (firstName, lastName, email, cin, password) => {
+const sha256 = (token) => {
+  return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+export const register = async (firstName, lastName, email, cin, password) => {
   const saltRounds = 10;
   const passwordHash = await bcrypt.hash(password, saltRounds);
   const {
@@ -19,7 +22,7 @@ const register = async (firstName, lastName, email, cin, password) => {
     [firstName, lastName, email, cin, passwordHash],
   );
   if (!userId) {
-    throw new ApiError(500, "Failed to register the user.");
+    throw new AppError(500, "Failed to register the user.");
   }
   return {
     userId,
@@ -29,19 +32,19 @@ const register = async (firstName, lastName, email, cin, password) => {
   };
 };
 
-const login = async (email, password, oldRefreshToken) => {
+export const login = async (email, password, oldRefreshToken) => {
   const {
     rows: [user],
   } = await query("SELECT user_id, password_hash FROM users WHERE email = $1", [
     email,
   ]);
   if (!user) {
-    throw new ApiError(404, "User not found!");
+    throw new AppError(404, "User not found!");
   }
   const { password_hash: passwordHash, user_id: userId } = user;
   const isValide = await bcrypt.compare(password, passwordHash);
   if (!isValide) {
-    throw new ApiError(401, "Invalid Credentials!", "INVALID_CREDENTIALS");
+    throw new AppError(401, "Invalid Credentials!", "INVALID_CREDENTIALS");
   }
 
   const accessToken = jwt.sign(
@@ -49,7 +52,7 @@ const login = async (email, password, oldRefreshToken) => {
       userId,
     },
     env.JWT_ACCESS_SECRET,
-    { expiresIn: "1d" }, //back to 15m
+    { expiresIn: "15m" },
   );
   const refreshToken = jwt.sign(
     {
@@ -72,8 +75,6 @@ const login = async (email, password, oldRefreshToken) => {
     );
     if (oldRefreshToken) {
       const oldtokenHash = sha256(oldRefreshToken);
-        console.log("old refrech token ", oldRefreshToken);
-        console.log("new refrech token ", refreshToken);
 
       await pgClient.query(
         "UPDATE refresh_tokens SET replaced_by_token_id=$3, revoked_at= now(), revoked_reason = 'rotated' WHERE user_id=$1 AND token_hash=$2 AND replaced_by_token_id IS NULL",
@@ -91,30 +92,29 @@ const login = async (email, password, oldRefreshToken) => {
       console.error("Rollback failed:", rollbackError);
     }
 
-    if (err instanceof ApiError) {
+    if (err instanceof AppError) {
       throw err;
     }
-    // console.log(err);
 
-    throw new ApiError(500, "An internal error occurred.");
+    throw new AppError(500, "An internal error occurred.");
   } finally {
     pgClient.release();
   }
 };
 
-const refreshAccessToken = async (refreshToken) => {
+export const refreshAccessToken = async (refreshToken) => {
   if (!refreshToken) {
-    throw new ApiError(401, "Invalid Refresh token, try login!");
+    throw new AppError(401, "Invalid Refresh token, try login!");
   }
-  //   console.log("current refresh:", refreshToken)
   const tokenHash = sha256(refreshToken);
   const {
     rows: [user],
   } = await query(
-    "SELECT user_id FROM refresh_tokens WHERE token_hash=$1 AND expires_at > now() AND revoked_at IS NULL",[tokenHash]
+    "SELECT user_id FROM refresh_tokens WHERE token_hash=$1 AND expires_at > now() AND revoked_at IS NULL",
+    [tokenHash],
   );
   if (!user) {
-    throw new ApiError(401, "This Token is Invalid or expired, try login!");
+    throw new AppError(401, "This Token is Invalid or expired, try login!");
   }
   const { userId } = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
   const accessToken = jwt.sign(
@@ -122,11 +122,11 @@ const refreshAccessToken = async (refreshToken) => {
       userId,
     },
     env.JWT_ACCESS_SECRET,
-    { expiresIn: "1d" }, //back to 15m
+    { expiresIn: "15m" },
   );
   return { accessToken };
 };
-const getUser = async (userId) => {
+export const getUser = async (userId) => {
   const {
     rows: [user],
   } = await query(
@@ -134,7 +134,7 @@ const getUser = async (userId) => {
     [userId],
   );
   if (!user) {
-    throw new ApiError(404, "User not found!");
+    throw new AppError(404, "User not found!");
   }
   let { rows: accounts } = await query(
     "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
@@ -158,30 +158,23 @@ const getUser = async (userId) => {
       accounts,
     };
   }
-  throw new ApiError(404, "User Not Found!", "NOT_FOUND");
+  throw new AppError(404, "User Not Found!", "NOT_FOUND");
 };
 
-const deleteUser = async (userId) => {
-  //try deleting all his accounts if they don't have any money.
+export const deleteUser = async (userId) => {
   let { rows: accounts } = await query(
     "SELECT acc_id, balance FROM accounts WHERE user_id=$1",
     [userId],
   );
   if (accounts.length !== 0) {
-    // accounts.forEach(account => {
-    //     if(parseNumber(account.balance)!==0){
-    //         console.log(account, parseNumber(account.balance))
-
-    //     }
-    // })
     let NotEmptyAccounts = [];
     for (let account of accounts) {
-      if (parseNumber(account.balance) !== 0) {
+      if (Number(account.balance) !== 0) {
         NotEmptyAccounts.push(account);
       }
     }
     if (NotEmptyAccounts.length !== 0) {
-      throw new ApiError(
+      throw new AppError(
         500,
         "We can't delete because there are accounts with money",
         undefined,
@@ -192,15 +185,12 @@ const deleteUser = async (userId) => {
       await query("DELETE FROM accounts WHERE acc_id=$1", [account.acc_id]);
     }
   }
-  //if one has money, throw an error
   const { affectedRows: userDeleted } = await query(
     "DELETE FROM users WHERE user_id=$1",
     [userId],
   );
   if (userDeleted === 0) {
-    throw new ApiError(404, "User not Found");
+    throw new AppError(404, "User not Found");
   }
   return true;
 };
-
-export default { getUser, deleteUser, register, login, refreshAccessToken };
