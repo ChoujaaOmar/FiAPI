@@ -1,6 +1,6 @@
 import z from "zod";
 
-const envSchema = z.object({
+export const envSchema = z.object({
     PORT: z.coerce.number().int().max(65535).min(1000).default(3000),
     DB_PORT: z.coerce.number().int().max(65535).min(1000).default(5432),
     DB_USER: z.string(),
@@ -23,4 +23,4 @@ const envSchema = z.object({
 });
 
 
-export default envSchema
+

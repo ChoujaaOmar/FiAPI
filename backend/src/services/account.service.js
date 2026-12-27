@@ -1,12 +1,20 @@
-import { query, pool } from "../config/postgres.config.js";
 import bcrypt from "bcrypt";
-import ApiError from "../utils/ApiError.js";
-import generateRib from "../utils/generateRib.js";
-import extractAcccountNumber from "../utils/extractAccountNumber.js";
-import generatePin from "../utils/generatePin.js";
-import parseNumber from "../utils/parseNumber.js";
-import { verifyPin } from "../utils/verfiyPin.js";
-const createAccount = async (userId, balance = 0, nickname, currency) => {
+
+import { query, pool } from "../lib/postgres.js";
+import { AppError } from "../errors/AppError.js";
+import { generateRib } from "./rib.service.js";
+import { generatePin } from "./pin.service.js";
+
+function extractAcccountNumber(rib) {
+  return rib.slice(6, 22);
+}
+
+export const createAccount = async (
+  userId,
+  balance = 0,
+  nickname,
+  currency,
+) => {
   const pin = generatePin();
   const pinHash = await bcrypt.hash(pin, 10);
   const rib = await generateRib();
@@ -21,7 +29,7 @@ const createAccount = async (userId, balance = 0, nickname, currency) => {
       [nickname, userId, rib, currency, pinHash, balance],
     );
     if (!accId) {
-      throw new ApiError(500, "Failed to create the account.");
+      throw new AppError(500, "Failed to create the account.");
     }
 
     if (balance !== 0) {
@@ -52,17 +60,17 @@ const createAccount = async (userId, balance = 0, nickname, currency) => {
     } catch (rollbackError) {
       console.error("Rollback failed:", rollbackError);
     }
-    if (e instanceof ApiError) {
+    if (e instanceof AppError) {
       throw e;
     }
     console.log(e);
-    throw new ApiError(500, "failed to create the account!");
+    throw new AppError(500, "failed to create the account!");
   } finally {
     client.release();
   }
 };
 
-const getAccount = async (userId, accId) => {
+export const getAccount = async (userId, accId) => {
   const {
     rows: [account],
   } = await query(
@@ -70,7 +78,7 @@ const getAccount = async (userId, accId) => {
     [accId, userId],
   );
   if (!account) {
-    throw new ApiError(404, "Account not found");
+    throw new AppError(404, "Account not found");
   }
   const data = {
     accId,
@@ -81,7 +89,7 @@ const getAccount = async (userId, accId) => {
   return data;
 };
 
-const deleteAccount = async (userId, accId) => {
+export const deleteAccount = async (userId, accId) => {
   const pgClient = await pool.connect();
 
   try {
@@ -95,11 +103,11 @@ const deleteAccount = async (userId, accId) => {
     );
 
     if (!account) {
-      throw new ApiError(404, "Account not found");
+      throw new AppError(404, "Account not found");
     }
 
-    if (parseNumber(account.balance) !== 0) {
-      throw new ApiError(400, "This account contains money");
+    if (Number(account.balance) !== 0) {
+      throw new AppError(400, "This account contains money");
     }
     await pgClient.query(
       "DELETE FROM transactions WHERE (sender_acc_id=$1 OR receiver_acc_id=$1) AND type!='TRANSFER'",
@@ -124,15 +132,13 @@ const deleteAccount = async (userId, accId) => {
       await pgClient.query("ROLLBACK");
     } catch (e) {
       console.log("failed to rollback: ", e);
-      throw new ApiError(500, "failed to RollBack");
+      throw new AppError(500, "failed to RollBack");
     }
-    if (e instanceof ApiError) {
+    if (e instanceof AppError) {
       throw e;
     }
-    throw new ApiError(500, "Failed to Delete Account!");
+    throw new AppError(500, "Failed to Delete Account!");
   } finally {
     pgClient.release();
   }
 };
-
-export default { createAccount, getAccount, deleteAccount };

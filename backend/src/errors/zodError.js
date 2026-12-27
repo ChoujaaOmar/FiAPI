@@ -1,4 +1,4 @@
-export default function formatZodError(err) {
+export  function handleZodError(err) {
     return err.issues.map((issue) => {
         const field = issue.path[0];
 

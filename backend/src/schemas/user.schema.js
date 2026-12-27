@@ -1,6 +1,6 @@
 import z from "zod";
 
-const userSchema = z.object({
+export const userSchema = z.object({
   firstName: z
     .string()
     .trim()
@@ -32,4 +32,3 @@ const userSchema = z.object({
     ),
 });
 
-export { userSchema };

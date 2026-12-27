@@ -1,4 +1,4 @@
-class ApiError extends Error {
+export class AppError extends Error {
     constructor(statusCode, message, code="", details=null) {
         super(message);
         this.statusCode = statusCode;
@@ -8,4 +8,4 @@ class ApiError extends Error {
 }
 
 
-export default ApiError
+

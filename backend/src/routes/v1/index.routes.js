@@ -1,13 +1,13 @@
 import express from "express";
-import userRoutes from "./user.routes.js";
-import authRoutes from "./auth.routes.js";
-import accountRoutes from "./account.routes.js";
-import transcationRoutes from "./transaction.routes.js";
 
-const router = express.Router();
+import { userRouter } from "./user.routes.js";
+import { authRouter } from "./auth.routes.js";
+import { accountRouter } from "./account.routes.js";
+import { transactionRouter } from "./transaction.routes.js";
 
-router.use("/auth",  authRoutes);
-router.use("/user", userRoutes);
-router.use("/accounts", accountRoutes);
-router.use("/transactions", transcationRoutes);
-export default router;
+export const routerV1 = express.Router();
+
+routerV1.use("/auth", authRouter);
+routerV1.use("/user", userRouter);
+routerV1.use("/accounts", accountRouter);
+routerV1.use("/transactions", transactionRouter);

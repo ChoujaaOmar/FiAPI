@@ -5,7 +5,7 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const errorLogger = (err, req, res, next) => {
+export const errorLogger = (err, req, res, next) => {
     const requestLogFile = path.join(__dirname, "../..", "logs", "errors.log");
     fs.mkdirSync(path.dirname(requestLogFile), { recursive: true });
 
@@ -27,4 +27,4 @@ const errorLogger = (err, req, res, next) => {
     next(err);
 };
 
-export default errorLogger;
+
