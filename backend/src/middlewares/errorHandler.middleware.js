@@ -1,11 +1,9 @@
-import handlePostgresError from "../utils/handlePostgresError.js";
-const errorHandler = (err, req, res, next) => {
-
+import { handlePostgresError } from "../errors/postgresError.js";
+export const errorHandler = (err, req, res, next) => {
   if (err.code && err.code.length === 5) {
     const pgError = handlePostgresError(err);
     if (pgError) err = pgError;
   }
-  console.log(err, err)
   const statusCode = err.statusCode || 500;
 
   console.error(`error: ${err.message}\n ${err.stack}`);
@@ -19,4 +17,4 @@ const errorHandler = (err, req, res, next) => {
   });
 };
 
-export default errorHandler;
+
