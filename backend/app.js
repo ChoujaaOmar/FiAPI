@@ -1,19 +1,20 @@
 import express from "express";
-import v1Routers from "./src/routes/v1/index.routes.js";
-import errorHandler from "./src/middlewares/errorHandler.middleware.js";
-import requestLogger from "./src/middlewares/requestLogger.middleware.js";
-import errorLogger from "./src/middlewares/errorLogger.middleware.js";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import env from "./src/config/env.config.js";
+import { routerV1 } from "./src/routes/v1/index.routes.js";
+import { errorHandler } from "./src/middlewares/errorHandler.middleware.js";
+import { requestLogger } from "./src/middlewares/requestLogger.middleware.js";
+import { errorLogger } from "./src/middlewares/errorLogger.middleware.js";
+import { createLimiter } from "./src/middlewares/rateLimiter.middleware.js";
+import { env } from "./src/config/env.config.js";
+
 const app = express();
-import createLimiter from "./src/middlewares/rateLimiter.middleware.js";
+const rateLimiter = createLimiter({ prefix: "api:" });
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: "29kb" }));
 app.use(cookieParser(env.COOKIE_SECRET));
-//helmet
 app.use(
   helmet({
     hsts: false,
@@ -28,7 +29,6 @@ app.use(
     contentSecurityPolicy: false,
   }),
 );
-//cors
 app.use(
   cors({
     origin: true,
@@ -36,12 +36,10 @@ app.use(
   }),
 );
 
-//rate limiting
-app.use("/api", createLimiter({ prefix: "api:" }));
+app.use("/api", rateLimiter);
 
 app.use(requestLogger);
-//routes
-app.use("/api/v1", v1Routers);
+app.use("/api/v1", routerV1);
 app.get("/api/health", (req, res) => {
   res.status(200).json({ status: "success", message: "ok" });
 });
