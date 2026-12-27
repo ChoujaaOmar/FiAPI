@@ -59,11 +59,15 @@ export async function getOrSetCache(key, fetcher, options) {
   let acquired = false;
 
   try {
-    const res = await cacheRedis.set(lockKey, lockToken, "EX", lockSeconds, "NX");
+    const res = await cacheRedis.set(
+      lockKey,
+      lockToken,
+      "EX",
+      lockSeconds,
+      "NX",
+    );
     acquired = res === "OK";
-  } catch {
-    // Fall through to fetcher on Redis error
-  }
+  } catch {}
 
   if (!acquired) {
     await new Promise((r) => setTimeout(r, 50 + Math.random() * 50));
@@ -85,7 +89,9 @@ export async function getOrSetCache(key, fetcher, options) {
     return fresh;
   } finally {
     if (acquired) {
-      await cacheRedis.eval(RELEASE_LOCK_LUA, 1, lockKey, lockToken).catch(() => {});
+      await cacheRedis
+        .eval(RELEASE_LOCK_LUA, 1, lockKey, lockToken)
+        .catch(() => {});
     }
   }
 }
