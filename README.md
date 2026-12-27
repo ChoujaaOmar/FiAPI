@@ -93,13 +93,14 @@ curl -X POST http://localhost:3000/api/v1/auth/register \
 backend/
   app.js, server.js
   src/
-    config/       database, Redis, environment
-    lib/          cache
+    config/       environment, database tables
     routes/v1/    endpoints
+    lib/          Postgres, Redis, cache
     controllers/  request handling
     services/     business logic and SQL
-    middlewares/  auth, validation, rate limiting, logging, error handling
+    middlewares/  auth, validation, rate limiting, logging, global error handling
     schemas/      Zod schemas
-    utils/        helpersj
+    utils/        helpers
+    errors/       postgres error, zod error handlers
 frontend/         React + Vite starter (not built yet)
 ```
