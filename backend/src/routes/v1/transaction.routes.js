@@ -1,13 +1,32 @@
-import express from "express"
+import express from "express";
 
-import controller from "../../controllers/transaction.controller.js";
-import authenticate from "../../middlewares/auth.middleware.js";
+import * as transactionController from "../../controllers/transaction.controller.js";
+
+import {authenticate} from "../../middlewares/auth.middleware.js";
+
 import { validateBody } from "../../middlewares/validate.middleware.js";
-import { transactionSchema, transferSchema } from "../../schemas/transaction.schema.js";
-const router = express.Router();
+import {
+  transactionSchema,
+  transferSchema,
+} from "../../schemas/transaction.schema.js";
 
-router.post("/deposit", validateBody(transactionSchema), authenticate, controller.deposit);
-router.post("/withdraw",validateBody(transactionSchema),authenticate, controller.withdraw);
-router.post("/transfer", validateBody(transferSchema), authenticate, controller.transfer);
+export const transactionRouter = express.Router();
 
-export default router;
+transactionRouter.post(
+  "/deposit",
+  validateBody(transactionSchema),
+  authenticate,
+  transactionController.deposit,
+);
+transactionRouter.post(
+  "/withdraw",
+  validateBody(transactionSchema),
+  authenticate,
+  transactionController.withdraw,
+);
+transactionRouter.post(
+  "/transfer",
+  validateBody(transferSchema),
+  authenticate,
+  transactionController.transfer,
+);

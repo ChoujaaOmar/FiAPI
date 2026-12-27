@@ -1,13 +1,10 @@
 import express from "express";
-import authenticate from "../../middlewares/auth.middleware.js";
-import userController from "../../controllers/user.controller.js";
-const router = express.Router();
 
-router.get("/", authenticate, userController.getUser);
-router.delete(
-    "/",
-    authenticate,
-    userController.deleteUser,
-);
+import {authenticate} from "../../middlewares/auth.middleware.js";
 
-export default router;
+import * as userController from "../../controllers/user.controller.js";
+
+export const userRouter = express.Router();
+
+userRouter.get("/", authenticate, userController.getUser);
+userRouter.delete("/", authenticate, userController.deleteUser);
