@@ -1,8 +1,8 @@
 import { rateLimit } from "express-rate-limit";
 import { RedisStore } from "rate-limit-redis";
-import { rateLimitRedis } from "../config/redis.config.js";
+import { rateLimitRedis } from "../lib/redis.js";
 
-export default function createLimiter({
+export function createLimiter({
   prefix,
   windowMs = 60 * 1000,
   max = 100,
@@ -11,9 +11,9 @@ export default function createLimiter({
   return rateLimit({
     windowMs,
     max,
-    standardHeaders: "draft-7", // RateLimit-* headers
+    standardHeaders: "draft-7",
     legacyHeaders: false,
-    passOnStoreError: true, // fail open if Redis has a brief hiccup (or set false to fail closed)
+    passOnStoreError: true,
     store: new RedisStore({
       prefix: `rl:${prefix}:`,
       sendCommand: (...args) => rateLimitRedis.call(...args),
