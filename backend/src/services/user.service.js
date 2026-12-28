@@ -203,6 +203,7 @@ export const deleteUser = async (userId) => {
   if (userDeleted === 0) {
     throw new AppError(404, "User not Found");
   }
-  await delCache(`user:${userId}`);
+
+  await delCache(cacheKeys.user(userId));
   return true;
 };

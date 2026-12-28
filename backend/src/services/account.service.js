@@ -4,7 +4,7 @@ import { pool } from "../lib/postgres.js";
 import { AppError } from "../errors/AppError.js";
 import { generateRib } from "./rib.service.js";
 import { generatePin } from "./pin.service.js";
-import { getOrSetCache } from "../lib/cache.js";
+import { delCache, getOrSetCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";
 function extractAcccountNumber(rib) {
   return rib.slice(6, 22);
@@ -95,7 +95,7 @@ export const getAccount = async (userId, accId) => {
       return data;
     },
     {
-      ttlSeconds: 60,
+      ttlSeconds: 50,
       lockSeconds: 10,
     },
   );
@@ -138,6 +138,7 @@ export const deleteAccount = async (userId, accId) => {
     );
 
     await pgClient.query("COMMIT");
+    await delCache(cacheKeys.userAccount(userId, accId));
     return nickname;
   } catch (e) {
     try {
