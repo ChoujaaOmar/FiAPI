@@ -5,7 +5,7 @@ export const transactionSchema = z.object({
     pin: z
         .coerce.string("PIN must be passed as a string!")
         .regex(/^\d{4}$/, "PIN must be 4 digits!"),
-    amount: z.coerce.number().min(0, "The amount must be Positive."),
+    amount: z.coerce.number().gt(0, "The amount must be Positive."),
 });
 
 
