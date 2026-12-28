@@ -2,6 +2,8 @@ import { verifyPin } from "./pin.service.js";
 
 import { pool } from "../lib/postgres.js";
 import { AppError } from "../errors/AppError.js";
+import { delCache } from "../lib/cache.js";
+import { cacheKeys } from "../config/cacheKeys.js";
 
 export const deposit = async (userId, accId, amount, pin) => {
   await verifyPin(accId, pin);
@@ -24,6 +26,10 @@ export const deposit = async (userId, accId, amount, pin) => {
     );
 
     await pgClient.query("COMMIT");
+    await delCache(
+      cacheKeys.user(userId),
+      cacheKeys.userAccount(userId, accId),
+    );
     return { newBalance };
   } catch (err) {
     try {
@@ -76,6 +82,10 @@ export const withdraw = async (userId, accId, amount, pin) => {
 
     await pgClient.query("COMMIT");
 
+    await delCache(
+      cacheKeys.user(userId),
+      cacheKeys.userAccount(userId, accId),
+    );
     return { newBalance };
   } catch (err) {
     try {
@@ -97,7 +107,13 @@ export const withdraw = async (userId, accId, amount, pin) => {
   }
 };
 
-export const transfer = async (userId, senderAccountId, receiverRib, amount, pin) => {
+export const transfer = async (
+  senderId,
+  senderAccountId,
+  receiverRib,
+  amount,
+  pin,
+) => {
   await verifyPin(senderAccountId, pin);
   const pgClient = await pool.connect();
 
@@ -105,10 +121,11 @@ export const transfer = async (userId, senderAccountId, receiverRib, amount, pin
     await pgClient.query("BEGIN");
 
     const {
-      rows: [{ acc_id: receiverAccountId }],
-    } = await pgClient.query("SELECT acc_id FROM accounts WHERE rib = $1", [
-      receiverRib,
-    ]);
+      rows: [{ acc_id: receiverAccountId, user_id: receiverId }],
+    } = await pgClient.query(
+      "SELECT acc_id , user_id FROM accounts WHERE rib = $1",
+      [receiverRib],
+    );
     if (!receiverAccountId) {
       throw new AppError(404, "Destination account not found");
     }
@@ -137,7 +154,7 @@ export const transfer = async (userId, senderAccountId, receiverRib, amount, pin
 
     const ownershipCheck = await pgClient.query(
       "SELECT 1 FROM accounts WHERE acc_id = $1 AND user_id = $2",
-      [senderAccountId, userId],
+      [senderAccountId, senderId],
     );
     if (ownershipCheck.rows.length === 0) {
       throw new AppError(403, "Access denied to source account");
@@ -170,6 +187,13 @@ export const transfer = async (userId, senderAccountId, receiverRib, amount, pin
 
     await pgClient.query("COMMIT");
 
+    await delCache(
+      cacheKeys.userAccount(senderId, senderAccountId),
+      cacheKeys.userAccount(receiverId, receiverAccountId),
+      cacheKeys.user(senderId),
+      cacheKeys.user(receiverId),
+    );
+
     return {
       transactionId,
       newBalance,
@@ -188,4 +212,3 @@ export const transfer = async (userId, senderAccountId, receiverRib, amount, pin
     pgClient.release();
   }
 };
-
