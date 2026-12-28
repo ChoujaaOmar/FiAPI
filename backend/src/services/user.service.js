@@ -6,6 +6,7 @@ import { AppError } from "../errors/AppError.js";
 import { pool, query } from "../lib/postgres.js";
 import { env } from "../config/env.config.js";
 
+import { getOrSetCache } from "../lib/cache.js";
 const sha256 = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
@@ -127,38 +128,47 @@ export const refreshAccessToken = async (refreshToken) => {
   return { accessToken };
 };
 export const getUser = async (userId) => {
-  const {
-    rows: [user],
-  } = await query(
-    "SELECT first_name, last_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
-    [userId],
-  );
-  if (!user) {
-    throw new AppError(404, "User not found!");
-  }
-  let { rows: accounts } = await query(
-    "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
-    [userId],
-  );
-  if (accounts.length !== 0) {
-    accounts = accounts.map((acc) => ({
-      nickname: acc.nickname,
-      rib: acc.rib,
-      accId: acc.acc_id,
-    }));
-  }
+  const key = `user:${userId}`;
+  return getOrSetCache(
+    key,
 
-  if (user) {
-    return {
-      fullName: user.first_name + " " + user.last_name,
-      cin: user.cin,
-      userId,
-      email: user.email,
-      numberAccounts: user.num_accounts,
-      accounts,
-    };
-  }
-  throw new AppError(404, "User Not Found!", "NOT_FOUND");
+    async () => {
+      const {
+        rows: [user],
+      } = await query(
+        "SELECT first_name, last_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
+        [userId],
+      );
+      if (!user) {
+        throw new AppError(404, "User Not Found!", "NOT_FOUND");
+      }
+      let { rows: accounts } = await query(
+        "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
+        [userId],
+      );
+      if (accounts.length !== 0) {
+        accounts = accounts.map((acc) => ({
+          nickname: acc.nickname,
+          rib: acc.rib,
+          accId: acc.acc_id,
+        }));
+      }
+
+      return {
+        fullName: user.first_name + " " + user.last_name,
+        cin: user.cin,
+        userId,
+        email: user.email,
+        numberAccounts: user.num_accounts,
+        accounts,
+      };
+    },
+    {
+      ttlSeconds: 120,
+      lockSeconds: 10,
+      cacheNull: false,
+    },
+  );
 };
 
 export const deleteUser = async (userId) => {
