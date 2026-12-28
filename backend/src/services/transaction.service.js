@@ -11,21 +11,22 @@ export const deposit = async (userId, accId, amount, pin) => {
 
   try {
     await pgClient.query("BEGIN");
-    const {
-      rows: [{ balance: newBalance }],
-    } = await pgClient.query(
+    const { rows } = await pgClient.query(
       "UPDATE accounts SET balance= balance + $1 WHERE acc_id=$2 AND user_id=$3 RETURNING balance",
       [amount, accId, userId],
     );
-    if (!newBalance) {
+    if (rows.length === 0) {
       throw new AppError(404, "Account not found or access denied");
     }
+    const newBalance = parseFloat(rows[0].balance);
+
     await pgClient.query(
       "INSERT INTO transactions (sender_acc_id, receiver_acc_id, type, amount) VALUES ($1, $2, $3, $4)",
       [null, accId, "DEPOSIT", amount],
     );
 
     await pgClient.query("COMMIT");
+
     await delCache(
       cacheKeys.user(userId),
       cacheKeys.userAccount(userId, accId),
@@ -52,18 +53,15 @@ export const withdraw = async (userId, accId, amount, pin) => {
 
   try {
     await pgClient.query("BEGIN");
-    const {
-      rows: [{ balance }],
-    } = await pgClient.query(
+    const { rows } = await pgClient.query(
       "SELECT balance FROM accounts WHERE acc_id = $1 AND user_id = $2 FOR UPDATE",
       [accId, userId],
     );
-
-    if (!balance) {
+    if (rows.length === 0) {
       throw new AppError(404, "Account not found or access denied");
     }
 
-    const currentBalance = parseFloat(balance);
+    const currentBalance = parseFloat(rows[0].balance);
     if (currentBalance < amount) {
       throw new AppError(400, "Insufficient funds");
     }
@@ -120,15 +118,14 @@ export const transfer = async (
   try {
     await pgClient.query("BEGIN");
 
-    const {
-      rows: [{ acc_id: receiverAccountId, user_id: receiverId }],
-    } = await pgClient.query(
+    const { rows : receiverRows } = await pgClient.query(
       "SELECT acc_id , user_id FROM accounts WHERE rib = $1",
       [receiverRib],
     );
-    if (!receiverAccountId) {
+    if (rows.length === 0) {
       throw new AppError(404, "Destination account not found");
     }
+    const { acc_id: receiverAccountId, user_id: receiverId } = receiverRows[0];
 
     if (senderAccountId === receiverAccountId) {
       throw new AppError(400, "Cannot transfer funds to the same account");
