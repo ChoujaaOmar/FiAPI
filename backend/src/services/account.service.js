@@ -1,9 +1,10 @@
 import bcrypt from "bcrypt";
 
-import { query, pool } from "../lib/postgres.js";
+import { pool } from "../lib/postgres.js";
 import { AppError } from "../errors/AppError.js";
 import { generateRib } from "./rib.service.js";
 import { generatePin } from "./pin.service.js";
+import { getOrSetCache } from "../lib/cache.js";
 
 function extractAcccountNumber(rib) {
   return rib.slice(6, 22);
@@ -71,22 +72,33 @@ export const createAccount = async (
 };
 
 export const getAccount = async (userId, accId) => {
-  const {
-    rows: [account],
-  } = await query(
-    "SELECT rib, balance, nickname, currency FROM accounts WHERE acc_id=$1 AND user_id=$2",
-    [accId, userId],
-  );
-  if (!account) {
-    throw new AppError(404, "Account not found");
-  }
-  const data = {
-    accId,
-    accNumber: extractAcccountNumber(account.rib),
-    ...account,
-  };
+  const key = `user:${userId}:account:${accId}`;
+  return getOrSetCache(
+    key,
 
-  return data;
+    async () => {
+      const {
+        rows: [account],
+      } = await query(
+        "SELECT rib, balance, nickname, currency FROM accounts WHERE acc_id=$1 AND user_id=$2",
+        [accId, userId],
+      );
+      if (!account) {
+        throw new AppError(404, "Account not found");
+      }
+      const data = {
+        accId,
+        accNumber: extractAcccountNumber(account.rib),
+        ...account,
+      };
+
+      return data;
+    },
+    {
+      ttlSeconds: 60,
+      lockSeconds: 10,
+    },
+  );
 };
 
 export const deleteAccount = async (userId, accId) => {
