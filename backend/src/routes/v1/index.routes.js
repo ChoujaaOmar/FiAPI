@@ -4,10 +4,18 @@ import { userRouter } from "./user.routes.js";
 import { authRouter } from "./auth.routes.js";
 import { accountRouter } from "./account.routes.js";
 import { transactionRouter } from "./transaction.routes.js";
+import { createLimiter } from "../../middlewares/rateLimiter.middleware.js";
 
 export const routerV1 = express.Router();
 
-routerV1.use("/auth", authRouter);
+const authLimiter = createLimiter({
+  prefix: "auth",
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  passOnStoreError: false,
+});
+
+routerV1.use("/auth", authLimiter, authRouter);
 routerV1.use("/user", userRouter);
 routerV1.use("/accounts", accountRouter);
 routerV1.use("/transactions", transactionRouter);
