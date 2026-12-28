@@ -6,7 +6,7 @@ import { AppError } from "../errors/AppError.js";
 import { pool, query } from "../lib/postgres.js";
 import { env } from "../config/env.config.js";
 
-import { getOrSetCache } from "../lib/cache.js";
+import { delCache, getOrSetCache } from "../lib/cache.js";
 const sha256 = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
@@ -202,5 +202,6 @@ export const deleteUser = async (userId) => {
   if (userDeleted === 0) {
     throw new AppError(404, "User not Found");
   }
+  await delCache(`user:${userId}`);
   return true;
 };
