@@ -10,7 +10,6 @@ import { createLimiter } from "./src/middlewares/rateLimiter.middleware.js";
 import { env } from "./src/config/env.config.js";
 
 const app = express();
-const rateLimiter = createLimiter({ prefix: "api:" });
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({ limit: "29kb" }));
@@ -35,8 +34,13 @@ app.use(
     credentials: true,
   }),
 );
-
-app.use("/api", rateLimiter);
+const apiLimiter = createLimiter({
+  prefix: "api",
+  windowMs: 60 * 1000,
+  max: 100,
+  passOnStoreError: true,
+});
+app.use("/api", apiLimiter);
 
 app.use(requestLogger);
 app.use("/api/v1", routerV1);

@@ -11,16 +11,15 @@ const baseOptions = {
   },
 };
 
-export const rateLimitRedis = new Redis(redisUrl, {
+// Dedicated client for rate-limit-redis: let RedisStore manage its own prefix
+export const rateLimitStoreRedis = new Redis(redisUrl, {
   ...baseOptions,
-  keyPrefix: "rl:v1:",
 });
 
 export const cacheRedis = new Redis(redisUrl, {
   ...baseOptions,
   keyPrefix: "cache:v1:",
 });
-
 for (const [name, client] of [
   ["rate-limit", rateLimitRedis],
   ["cache", cacheRedis],
