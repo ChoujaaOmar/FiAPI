@@ -7,6 +7,7 @@ import { pool, query } from "../lib/postgres.js";
 import { env } from "../config/env.config.js";
 
 import { delCache, getOrSetCache } from "../lib/cache.js";
+import { cacheKeys } from "../config/cacheKeys.js";
 const sha256 = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
@@ -128,7 +129,7 @@ export const refreshAccessToken = async (refreshToken) => {
   return { accessToken };
 };
 export const getUser = async (userId) => {
-  const key = `user:${userId}`;
+  const key = cacheKeys.user(userId);
   return getOrSetCache(
     key,
 

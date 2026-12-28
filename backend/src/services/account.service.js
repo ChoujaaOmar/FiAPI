@@ -5,7 +5,7 @@ import { AppError } from "../errors/AppError.js";
 import { generateRib } from "./rib.service.js";
 import { generatePin } from "./pin.service.js";
 import { getOrSetCache } from "../lib/cache.js";
-
+import { cacheKeys } from "../config/cacheKeys.js";
 function extractAcccountNumber(rib) {
   return rib.slice(6, 22);
 }
@@ -72,7 +72,7 @@ export const createAccount = async (
 };
 
 export const getAccount = async (userId, accId) => {
-  const key = `user:${userId}:account:${accId}`;
+  const key = cacheKeys.userAccount(userId, accId);
   return getOrSetCache(
     key,
 
