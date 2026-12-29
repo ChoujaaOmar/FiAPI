@@ -1,6 +1,6 @@
 import {env} from "../config/env.config.js";
-import { Pool, Client } from "pg";
-
+import {  Client } from "pg";
+import { pool } from "../config/pool.js";
 import {
   usersTable,
   accountsTable,
@@ -9,13 +9,6 @@ import {
   refrechTokenTable,
 } from "../config/tables.config.js";
 
-export const pool = new Pool({
-  user: env.DB_USER,
-  host: env.DB_HOST,
-  database: env.DB_NAME,
-  password: env.DB_PASSWORD,
-  port: env.DB_PORT,
-});
 
 export async function createDatabase() {
   const client = new Client({
@@ -70,4 +63,4 @@ export const connect = async () => {
   }
 };
 
-export const query = (text, params) => pool.query(text, params);
+

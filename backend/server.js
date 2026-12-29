@@ -1,6 +1,6 @@
 import app from "./app.js";
 import { connect, createDatabase } from "./src/lib/postgres.js";
-import { pool } from "./src/lib/postgres.js";
+import { closePool } from "./src/lib/pool.js";
 import { closeRedis } from "./src/lib/redis.js";
 
 await createDatabase();
@@ -13,7 +13,7 @@ export const server = app.listen(3000, () => {
 async function shutdown() {
   console.log("shutting down...");
   server.close(async () => {
-    await pool.end();
+    await closePool();
     await closeRedis();
     console.log("DONE");
     process.exit(0);

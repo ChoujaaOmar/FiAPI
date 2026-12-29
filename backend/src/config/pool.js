@@ -27,6 +27,7 @@ pool.on("error", (err) => {
   console.error("Unexpected PostgreSQL idle client error:", err);
 });
 
+
 export const query = (text, params) => pool.query(text, params);
 
 export const closePool = async () => {

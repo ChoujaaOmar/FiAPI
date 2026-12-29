@@ -1,5 +1,5 @@
 import { AppError } from "../errors/AppError.js";
-import { query } from "../lib/postgres.js";
+import { query } from "../lib/pool.js";
 
 import { delCache, getOrSetCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";
