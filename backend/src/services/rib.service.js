@@ -1,7 +1,7 @@
 import crypto from "crypto";
 
 import {env} from "../config/env.config.js";
-import { query } from "../lib/pool.js";
+import { query } from "../config/pool.js";
 import { AppError } from "../errors/AppError.js";
 export function generateDigits(Num = 16) {
   let result = String(crypto.randomInt(1, 10));
