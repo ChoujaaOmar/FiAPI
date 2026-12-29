@@ -5,9 +5,9 @@ import * as authService from "../services/auth.service.js";
 
 
 export const register = asyncHandler(async (req, res, next) => {
-  const { fullName, email, cin, password } = req.body || {};
+  const { userName, email, cin, password } = req.body || {};
   const data = await authService.register(
-    fullName,
+    userName,
     email,
     cin,
     password,
@@ -16,7 +16,7 @@ export const register = asyncHandler(async (req, res, next) => {
   sendSuccess(res, {
     status: 201,
     data,
-    message: `Successfully Created the user ${data.fullName}.`,
+    message: `Successfully Created the user ${data.userName}.`,
   });
 });
 

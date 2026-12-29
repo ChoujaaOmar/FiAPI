@@ -15,14 +15,14 @@ export const getUser = async (userId) => {
       const {
         rows: userRows,
       } = await query(
-        "SELECT full_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
+        "SELECT user_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
         [userId],
       );
       if (userRows.length === 0) {
         throw new AppError(404, "User Not Found!", "NOT_FOUND");
       }
       const user = userRows[0]
-      
+
       let { rows: accountsRows } = await query(
         "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
         [userId],
@@ -36,7 +36,7 @@ export const getUser = async (userId) => {
       }
 
       return {
-        fullName: user.full_name,
+        userName: user.user_name,
         cin: user.cin,
         userId,
         email: user.email,
@@ -51,6 +51,7 @@ export const getUser = async (userId) => {
     },
   );
 };
+
 
 export const deleteUser = async (userId) => {
   let { rows: accounts } = await query(

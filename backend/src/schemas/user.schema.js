@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const userSchema = z.object({
-  fullName: z
+  userName: z
     .string()
     .trim()
     .min(2, "too short")

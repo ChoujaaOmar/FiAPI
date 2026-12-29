@@ -10,14 +10,14 @@ const sha256 = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
 
-export const register = async (fullName, email, cin, password) => {
+export const register = async (userName, email, cin, password) => {
   const saltRounds = 10;
   const passwordHash = await bcrypt.hash(password, saltRounds);
   const { rows: userRows } = await query(
-    `INSERT INTO users (full_name, email, cin, password_hash)
+    `INSERT INTO users (user_name, email, cin, password_hash)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING user_id`,
-    [fullName, email, cin, passwordHash],
+    [userName, email, cin, passwordHash],
   );
 
   if (userRows.length === 0) {
@@ -27,7 +27,7 @@ export const register = async (fullName, email, cin, password) => {
   const { user_id: userId } = userRows[0];
   return {
     userId,
-    fullName,
+    userName,
     email,
     cin,
   };
