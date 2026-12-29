@@ -6,7 +6,7 @@ export const userSchema = z.object({
     .trim()
     .min(6, "too short")
     .max(30, "too long")
-    .regex(/^[A-Za-z]+$/, "must be one word and letters only")
+    .regex(/^[A-Za-z ]+$/, "must be letters only")
     .lowercase(),
   email: z.email("Email invalid!").trim().toLowerCase(),
   cin: z
@@ -26,5 +26,4 @@ export const userSchema = z.object({
 });
 
 export const emailUpdateSchema = userSchema
-  .pick({ email: true, password: true })
-  .extend({ userId: z.uuid("user ID is invalid!") });
+  .pick({ email: true, password: true });
