@@ -3,7 +3,7 @@ import { query } from "../lib/postgres.js";
 
 import { delCache, getOrSetCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";
-
+import bcrypt from "bcrypt"
 export const getUser = async (userId) => {
   const key = cacheKeys.user(userId);
   return getOrSetCache(
