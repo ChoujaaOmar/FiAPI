@@ -4,7 +4,7 @@ export const userSchema = z.object({
   userName: z
     .string()
     .trim()
-    .min(2, "too short")
+    .min(6, "too short")
     .max(30, "too long")
     .regex(/^[A-Za-z]+$/, "must be one word and letters only")
     .lowercase(),
