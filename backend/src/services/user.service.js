@@ -1,5 +1,3 @@
-
-
 import { AppError } from "../errors/AppError.js";
 import { query } from "../lib/postgres.js";
 
@@ -12,16 +10,14 @@ export const getUser = async (userId) => {
     key,
 
     async () => {
-      const {
-        rows: userRows,
-      } = await query(
+      const { rows: userRows } = await query(
         "SELECT user_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
         [userId],
       );
       if (userRows.length === 0) {
         throw new AppError(404, "User Not Found!", "NOT_FOUND");
       }
-      const user = userRows[0]
+      const user = userRows[0];
 
       let { rows: accountsRows } = await query(
         "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
@@ -51,7 +47,6 @@ export const getUser = async (userId) => {
     },
   );
 };
-
 
 export const deleteUser = async (userId) => {
   let { rows: accounts } = await query(
@@ -87,4 +82,49 @@ export const deleteUser = async (userId) => {
 
   await delCache(cacheKeys.user(userId));
   return true;
+};
+
+export const updateEmail = async (userId, email, password) => {
+  const { rows: existingRows } = await query(
+    `SELECT user_id, email, password_hash
+     FROM users
+     WHERE user_id = $1`,
+    [userId],
+  );
+  if (existingRows.length === 0) {
+    throw new AppError(404, "User not found.");
+  }
+
+  const user = existingRows[0];
+
+  const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+  if (!isPasswordValid) {
+    throw new AppError(401, "Invalid password.");
+  }
+
+  if (user.email.toLowerCase() === email.toLowerCase()) {
+    throw new AppError(
+      400,
+      "New email must be different from the current email.",
+    );
+  }
+
+  const { rows: updatedRows } = await query(
+    `UPDATE users
+     SET email = $1
+     WHERE user_id = $2
+     RETURNING user_id, user_name, email, cin`,
+    [email, userId],
+  );
+  if (updatedRows.length === 0) {
+    throw new AppError(500, "Failed to update the Email.");
+  }
+
+  const updated = updatedRows[0];
+  return {
+    userId: updated.user_id,
+    userName: updated.user_name,
+    email: updated.email,
+    cin: updated.cin,
+  };
 };
