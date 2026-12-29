@@ -11,7 +11,6 @@ const baseOptions = {
   },
 };
 
-// Dedicated client for rate-limit-redis: let RedisStore manage its own prefix
 export const rateLimitStoreRedis = new Redis(redisUrl, {
   ...baseOptions,
 });
@@ -21,7 +20,7 @@ export const cacheRedis = new Redis(redisUrl, {
   keyPrefix: "cache:v1:",
 });
 for (const [name, client] of [
-  ["rate-limit", rateLimitRedis],
+  ["rate-limit", rateLimitStoreRedis],
   ["cache", cacheRedis],
 ]) {
   client.on("connect", () => console.log(`Redis (${name}) connected`));
@@ -29,5 +28,5 @@ for (const [name, client] of [
 }
 
 export async function closeRedis() {
-  await Promise.allSettled([rateLimitRedis.quit(), cacheRedis.quit()]);
+  await Promise.allSettled([rateLimitStoreRedis.quit(), cacheRedis.quit()]);
 }
