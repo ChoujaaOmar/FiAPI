@@ -11,7 +11,6 @@ const baseOptions = {
   },
 };
 
-// Dedicated client for rate-limit-redis: let RedisStore manage its own prefix
 export const rateLimitStoreRedis = new Redis(redisUrl, {
   ...baseOptions,
 });

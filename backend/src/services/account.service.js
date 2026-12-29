@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 
-import { pool } from "../lib/postgres.js";
+import { pool, query } from "../lib/postgres.js";
 import { AppError } from "../errors/AppError.js";
 import { generateRib } from "./rib.service.js";
 import { generatePin } from "./pin.service.js";
