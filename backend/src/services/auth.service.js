@@ -15,7 +15,7 @@ export const register = async (userName, email, cin, password) => {
   const passwordHash = await bcrypt.hash(password, saltRounds);
   const { rows: userRows } = await query(
     `INSERT INTO users (user_name, email, cin, password_hash)
-       VALUES ($1, $2, $3, $4, $5)
+       VALUES ($1, $2, $3, $4)
        RETURNING user_id`,
     [userName, email, cin, passwordHash],
   );
