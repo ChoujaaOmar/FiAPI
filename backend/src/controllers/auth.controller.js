@@ -5,10 +5,9 @@ import * as authService from "../services/auth.service.js";
 
 
 export const register = asyncHandler(async (req, res, next) => {
-  const { firstName, lastName, email, cin, password } = req.body || {};
+  const { fullName, email, cin, password } = req.body || {};
   const data = await authService.register(
-    firstName,
-    lastName,
+    fullName,
     email,
     cin,
     password,

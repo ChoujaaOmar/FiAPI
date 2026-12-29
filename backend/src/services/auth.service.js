@@ -6,28 +6,28 @@ import { AppError } from "../errors/AppError.js";
 import { pool, query } from "../lib/postgres.js";
 import { env } from "../config/env.config.js";
 
-
 const sha256 = (token) => {
   return crypto.createHash("sha256").update(token).digest("hex");
 };
 
-export const register = async (firstName, lastName, email, cin, password) => {
+export const register = async (fullName, email, cin, password) => {
   const saltRounds = 10;
   const passwordHash = await bcrypt.hash(password, saltRounds);
-  const {
-    rows: [{ user_id: userId }],
-  } = await query(
-    `INSERT INTO users (first_name, last_name, email, cin, password_hash)
+  const { rows: userRows } = await query(
+    `INSERT INTO users (full_name, email, cin, password_hash)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING user_id`,
-    [firstName, lastName, email, cin, passwordHash],
+    [fullName, email, cin, passwordHash],
   );
-  if (!userId) {
+
+  if (userRows.length === 0) {
     throw new AppError(500, "Failed to register the user.");
   }
+
+  const { user_id: userId } = userRows[0];
   return {
     userId,
-    fullName: firstName + " " + lastName,
+    fullName,
     email,
     cin,
   };
