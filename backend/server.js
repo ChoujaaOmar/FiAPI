@@ -1,5 +1,7 @@
 import app from "./app.js";
 import { connect, createDatabase } from "./src/lib/postgres.js";
+import { pool } from "./src/lib/postgres.js";
+import { closeRedis } from "./src/lib/redis.js";
 
 await createDatabase();
 await connect();
