@@ -1,14 +1,7 @@
 import z from "zod";
 
 export const userSchema = z.object({
-  firstName: z
-    .string()
-    .trim()
-    .min(2, "too short")
-    .max(30, "too long")
-    .regex(/^[A-Za-z]+$/, "must be one word and letters only")
-    .lowercase(),
-  lastName: z
+  userName: z
     .string()
     .trim()
     .min(2, "too short")

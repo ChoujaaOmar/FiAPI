@@ -1,7 +1,7 @@
 
 
 import { AppError } from "../errors/AppError.js";
-import { pool, query } from "../lib/postgres.js";
+import { query } from "../lib/postgres.js";
 
 import { delCache, getOrSetCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";
@@ -13,20 +13,22 @@ export const getUser = async (userId) => {
 
     async () => {
       const {
-        rows: [user],
+        rows: userRows,
       } = await query(
-        "SELECT first_name, last_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
+        "SELECT user_name, cin ,num_accounts, email FROM users WHERE  user_id=$1",
         [userId],
       );
-      if (!user) {
+      if (userRows.length === 0) {
         throw new AppError(404, "User Not Found!", "NOT_FOUND");
       }
-      let { rows: accounts } = await query(
+      const user = userRows[0]
+
+      let { rows: accountsRows } = await query(
         "SELECT nickname, rib, acc_id FROM accounts WHERE user_id=$1",
         [userId],
       );
-      if (accounts.length !== 0) {
-        accounts = accounts.map((acc) => ({
+      if (accountsRows.length !== 0) {
+        accountsRows = accountsRows.map((acc) => ({
           nickname: acc.nickname,
           rib: acc.rib,
           accId: acc.acc_id,
@@ -34,12 +36,12 @@ export const getUser = async (userId) => {
       }
 
       return {
-        fullName: user.first_name + " " + user.last_name,
+        userName: user.user_name,
         cin: user.cin,
         userId,
         email: user.email,
         numberAccounts: user.num_accounts,
-        accounts,
+        accounts: accountsRows,
       };
     },
     {
@@ -49,6 +51,7 @@ export const getUser = async (userId) => {
     },
   );
 };
+
 
 export const deleteUser = async (userId) => {
   let { rows: accounts } = await query(
