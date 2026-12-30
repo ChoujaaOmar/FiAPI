@@ -6,6 +6,7 @@ import { generateRib } from "./rib.service.js";
 import { generatePin } from "./pin.service.js";
 import { delCache, getOrSetCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";
+import { env } from "../config/env.config.js";
 function extractAcccountNumber(rib) {
   return rib.slice(6, 22);
 }
@@ -17,7 +18,7 @@ export const createAccount = async (
   currency,
 ) => {
   const pin = generatePin();
-  const pinHash = await bcrypt.hash(pin, 10);
+  const pinHash = await bcrypt.hash(pin, env.SALT_ROUNDS);
   const rib = await generateRib();
   const client = await pool.connect();
   try {
@@ -45,7 +46,7 @@ export const createAccount = async (
     );
 
     await client.query("COMMIT");
-    await delCache(cacheKeys.user(userId))
+    await delCache(cacheKeys.user(userId));
     const data = {
       accId,
       nickname,
@@ -139,7 +140,10 @@ export const deleteAccount = async (userId, accId) => {
     );
 
     await pgClient.query("COMMIT");
-    await delCache(cacheKeys.userAccount(userId, accId), cacheKeys.user(userId));
+    await delCache(
+      cacheKeys.userAccount(userId, accId),
+      cacheKeys.user(userId),
+    );
     return nickname;
   } catch (e) {
     try {
