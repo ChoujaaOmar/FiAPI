@@ -12,4 +12,8 @@ authRouter.post(
   authController.login,
 );
 
+import crypto from "crypto";
+import { query } from "../../config/pool.js";
+
+authRouter.post("/logout", authController.logout);
 authRouter.post("/refresh", authController.refreshAccessToken);

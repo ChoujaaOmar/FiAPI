@@ -103,6 +103,16 @@ export const login = async (email, password, oldRefreshToken) => {
   }
 };
 
+export const logout = async (refreshToken) => {
+  if (refreshToken) {
+    const hash = sha256(refreshToken);
+    await query(
+      "UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = 'logout' WHERE token_hash = $1",
+      [hash],
+    );
+  }
+};
+
 export const refreshAccessToken = async (refreshToken) => {
   if (!refreshToken) {
     throw new AppError(401, "Invalid Refresh token, try login!");
