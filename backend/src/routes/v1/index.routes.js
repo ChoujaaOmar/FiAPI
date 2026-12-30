@@ -10,8 +10,8 @@ export const routerV1 = express.Router();
 
 const authLimiter = createLimiter({
   prefix: "auth",
-  windowMs: 15 * 60 * 1000,
-  max: 10,
+  windowMs:  60 * 1000, //15 * 60 * 1000
+  max: 100, // 10
   passOnStoreError: false,
 });
 

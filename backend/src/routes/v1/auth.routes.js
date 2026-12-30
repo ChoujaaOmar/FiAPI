@@ -11,4 +11,9 @@ authRouter.post(
   validateBody(userSchema.pick({ email: true, password: true })),
   authController.login,
 );
+
+import crypto from "crypto";
+import { query } from "../../config/pool.js";
+
+authRouter.post("/logout", authController.logout);
 authRouter.post("/refresh", authController.refreshAccessToken);
