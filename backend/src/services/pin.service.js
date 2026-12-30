@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import bcrypt from "bcrypt";
 
-import { query } from "../lib/postgres.js";
+import { query } from "../config/pool.js";
 import { AppError } from "../errors/AppError.js";
 
 export function generatePin() {

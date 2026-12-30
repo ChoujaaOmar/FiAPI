@@ -1,6 +1,6 @@
 import { verifyPin } from "./pin.service.js";
 
-import { pool } from "../lib/postgres.js";
+import { pool } from "../config/pool.js";
 import { AppError } from "../errors/AppError.js";
 import { delCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";

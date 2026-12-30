@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
 import { AppError } from "../errors/AppError.js";
-import { pool, query } from "../lib/postgres.js";
+import { pool, query } from "../config/pool.js";
 import { env } from "../config/env.config.js";
 
 const sha256 = (token) => {
