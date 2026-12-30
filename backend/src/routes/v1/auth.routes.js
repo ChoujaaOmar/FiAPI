@@ -11,4 +11,5 @@ authRouter.post(
   validateBody(userSchema.pick({ email: true, password: true })),
   authController.login,
 );
+
 authRouter.post("/refresh", authController.refreshAccessToken);
