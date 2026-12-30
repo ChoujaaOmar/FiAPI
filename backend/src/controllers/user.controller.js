@@ -44,3 +44,19 @@ export const updateUserName = asyncHandler(async (req, res, next) => {
     data,
   });
 });
+
+export const updatePassword = asyncHandler(async (req, res, next) => {
+  const userId = req.userId;
+  const { currentPassword, newPassword } = req.body;
+  const data = await userService.updatePassword(
+    userId,
+    currentPassword,
+    newPassword,
+  );
+
+  sendSuccess(res, {
+    status: 200,
+    message: "Your password is updated successfully!",
+    data,
+  });
+});
