@@ -11,8 +11,8 @@ const sha256 = (token) => {
 };
 
 export const register = async (userName, email, cin, password) => {
-  const saltRounds = 10;
-  const passwordHash = await bcrypt.hash(password, saltRounds);
+
+  const passwordHash = await bcrypt.hash(password, env.SALT_ROUNDS);
   const { rows: userRows } = await query(
     `INSERT INTO users (user_name, email, cin, password_hash)
        VALUES ($1, $2, $3, $4)

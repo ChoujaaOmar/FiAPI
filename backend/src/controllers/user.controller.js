@@ -33,3 +33,30 @@ export const updateEmail = asyncHandler(async (req, res, next) => {
     data,
   });
 });
+
+export const updateUserName = asyncHandler(async (req, res, next) => {
+  const userId = req.userId;
+  const { userName } = req.body;
+  const data = await userService.updateUserName(userId, userName);
+  sendSuccess(res, {
+    status: 200,
+    message: "Your name is updated successfully!",
+    data,
+  });
+});
+
+export const updatePassword = asyncHandler(async (req, res, next) => {
+  const userId = req.userId;
+  const { currentPassword, newPassword } = req.body;
+  const data = await userService.updatePassword(
+    userId,
+    currentPassword,
+    newPassword,
+  );
+
+  sendSuccess(res, {
+    status: 200,
+    message: "Your password is updated successfully!",
+    data,
+  });
+});

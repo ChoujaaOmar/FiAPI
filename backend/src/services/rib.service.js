@@ -19,8 +19,8 @@ export const generateRib = async () => {
   let rib = "";
   let accountNumber = "";
   const { BRANCH_CODE, BANK_CODE } = env;
-  const CKECK_KEY = String(crypto.randomInt(0, 100)).padStart(2, "0");
   while (attempts < maxAttempts) {
+    const CKECK_KEY = String(crypto.randomInt(0, 100)).padStart(2, "0");
     accountNumber = generateDigits(16);
 
     rib = BANK_CODE + BRANCH_CODE + accountNumber + CKECK_KEY;
