@@ -122,7 +122,7 @@ export const transfer = async (
       "SELECT acc_id , user_id FROM accounts WHERE rib = $1",
       [receiverRib],
     );
-    if (rows.length === 0) {
+    if (receiverRows.length === 0) {
       throw new AppError(404, "Destination account not found");
     }
     const { acc_id: receiverAccountId, user_id: receiverId } = receiverRows[0];
