@@ -1,17 +1,11 @@
-import {  sendSuccess } from "../utils/response.js";
-import {asyncHandler} from "../middlewares/asyncHandler.middleware.js";
+import { sendSuccess } from "../utils/response.js";
+import { asyncHandler } from "../middlewares/asyncHandler.middleware.js";
 
 import * as authService from "../services/auth.service.js";
 
-
 export const register = asyncHandler(async (req, res, next) => {
   const { userName, email, cin, password } = req.body || {};
-  const data = await authService.register(
-    userName,
-    email,
-    cin,
-    password,
-  );
+  const data = await authService.register(userName, email, cin, password);
 
   sendSuccess(res, {
     status: 201,
@@ -52,4 +46,11 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
     data,
     message: "Access token refreshed successfully!",
   });
+});
+
+export const logout = asyncHandler(async (req, res) => {
+  const { refreshToken } = req.signedCookies;
+  await authService.logout(refreshToken);
+  res.clearCookie("refreshToken", { path: "/api/v1/auth/" });
+  res.json({ success: true });
 });
