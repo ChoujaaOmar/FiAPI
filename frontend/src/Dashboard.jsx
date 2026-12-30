@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import api, { errorText } from './api'
-import Field, { formData } from './Field'
+import  { formData } from './fromData'
 
+import Field  from './Field'
 const money = (n, currency) =>
   Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ' + currency
 
@@ -29,8 +30,9 @@ export default function Dashboard({ onLogout }) {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
-
+useEffect(() => {
+  Promise.resolve().then(load)
+}, [load])
   const current = accounts.find((a) => a.accId === selected) || accounts[0]
   const totals = accounts.reduce((t, a) => ({ ...t, [a.currency]: (t[a.currency] || 0) + Number(a.balance) }), {})
 

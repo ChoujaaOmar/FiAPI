@@ -45,6 +45,7 @@ export const createAccount = async (
     );
 
     await client.query("COMMIT");
+    await delCache(cacheKeys.user(userId))
     const data = {
       accId,
       nickname,
@@ -138,7 +139,7 @@ export const deleteAccount = async (userId, accId) => {
     );
 
     await pgClient.query("COMMIT");
-    await delCache(cacheKeys.userAccount(userId, accId));
+    await delCache(cacheKeys.userAccount(userId, accId), cacheKeys.user(userId));
     return nickname;
   } catch (e) {
     try {

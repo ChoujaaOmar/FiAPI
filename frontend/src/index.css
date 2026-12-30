@@ -1,27 +1,142 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap');
-:root { --ink:#10333a; --paper:#eef3f2; --card:#fff; --line:#b9cbc8; --accent:#0b6e69; --bad:#a32b2b; }
-* { box-sizing: border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 'IBM Plex Sans', system-ui, sans-serif; }
-main { max-width:860px; margin:auto; padding:24px 16px; }
-.auth { max-width:400px; }
-h1 { margin:0; } h2 { font-size:1.1rem; }
-header { display:flex; justify-content:space-between; align-items:start; border-bottom:3px double var(--ink); }
-.total { display:flex; flex-wrap:wrap; gap:32px; font-size:2rem; font-weight:600; font-variant-numeric:tabular-nums; }
-form { display:grid; gap:12px; margin:12px 0; }
-label { display:grid; gap:4px; font-size:.9rem; }
-input, select, button { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:4px; background:var(--card); color:var(--ink); }
-button { cursor:pointer; background:var(--accent); border-color:var(--accent); color:#fff; }
-button:disabled { opacity:.5; }
-:focus-visible { outline:3px solid #e0a100; outline-offset:2px; }
-.link { background:none; border:0; color:var(--accent); text-decoration:underline; padding:8px 0; }
-.danger, .error { color:var(--bad); }
-.ok { color:var(--accent); }
-.pin { background:#fff3c4; padding:12px; }
-.pin button { margin-left:12px; }
-.accounts { list-style:none; padding:0; }
-.accounts button { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; width:100%; text-align:left; background:var(--card); color:var(--ink); border:0; border-bottom:1px solid var(--line); border-radius:0; padding:14px; }
-.accounts button[aria-pressed=true] { box-shadow:inset 5px 0 var(--accent); }
-.accounts small { display:block; opacity:.7; }
-.columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:32px; }
-nav { display:flex; gap:8px; text-transform:capitalize; }
-nav button[aria-pressed=false] { background:none; color:var(--accent); }
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap");
+:root {
+  --ink: #10333a;
+  --paper: #eef3f2;
+  --card: #fff;
+  --line: #b9cbc8;
+  --accent: #0b6e69;
+  --bad: #a32b2b;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.5 "IBM Plex Sans",
+    system-ui,
+    sans-serif;
+}
+main {
+  max-width: 860px;
+  margin: auto;
+  padding: 24px 16px;
+}
+.auth {
+  max-width: 400px;
+}
+h1 {
+  margin: 0;
+}
+h2 {
+  font-size: 1.1rem;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  border-bottom: 3px double var(--ink);
+}
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+form {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--ink);
+}
+button {
+  cursor: pointer;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+button:disabled {
+  opacity: 0.5;
+}
+:focus-visible {
+  outline: 3px solid #e0a100;
+  outline-offset: 2px;
+}
+.link {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 8px 0;
+}
+.danger,
+.error {
+  color: var(--bad);
+}
+.ok {
+  color: var(--accent);
+}
+.pin {
+  background: #fff3c4;
+  padding: 12px;
+}
+.pin button {
+  margin-left: 12px;
+}
+.accounts {
+  list-style: none;
+  padding: 0;
+}
+.accounts button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  color: var(--ink);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px;
+}
+.accounts button[aria-pressed="true"] {
+  box-shadow: inset 5px 0 var(--accent);
+}
+.accounts small {
+  display: block;
+  opacity: 0.7;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 32px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  text-transform: capitalize;
+}
+nav button[aria-pressed="false"] {
+  background: none;
+  color: var(--accent);
+}
