@@ -6,7 +6,7 @@ import * as transactionService from "../services/transaction.service.js";
 export const deposit = asyncHandler(async (req, res, next) => {
   const { accId, amount, pin } = req.body || {};
   const userId = req.userId;
-  const data = transactionService.deposit(userId, accId, amount, pin);
+  const data = await transactionService.deposit(userId, accId, amount, pin);
   return sendSuccess(res, {
     status: 200,
     message: "deposit transaction successful",
