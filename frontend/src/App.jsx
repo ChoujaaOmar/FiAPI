@@ -1,5 +1,6 @@
 import api, { errorText, getToken, setToken } from './api'
-import Field, { formData } from './Field'
+import Field from './Field'
+import {formData } from "./fromData"
 import Dashboard from './Dashboard'
 import { useEffect, useState } from 'react'
 
