@@ -33,3 +33,14 @@ export const updateEmail = asyncHandler(async (req, res, next) => {
     data,
   });
 });
+
+export const updateUserName = asyncHandler(async (req, res, next) => {
+  const userId = req.userId;
+  const { userName } = req.body;
+  const data = await userService.updateUserName(userId, userName);
+  sendSuccess(res, {
+    status: 200,
+    message: "Your name is updated successfully!",
+    data,
+  });
+});
