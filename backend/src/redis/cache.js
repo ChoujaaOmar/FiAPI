@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { cacheRedis } from "./client.js";
+import { cacheRedis } from "./clients.js";
 
 const RELEASE_LOCK_LUA = `
   if redis.call("get", KEYS[1]) == ARGV[1] then
