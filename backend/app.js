@@ -2,12 +2,12 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import { routerV1 } from "./routes.js";
-import { errorHandler } from "./middlewares/errorHandler.js";
-import { requestLogger } from "./middlewares/requestLogger.js";
-import { errorLogger } from "./middlewares/errorLogger.js";
-import { createLimiter } from "./redis/rateLimit.js";
-import { env } from "./config/env.js";
+import { routerV1 } from "./src/routes.js";
+import { errorHandler } from "./src/middlewares/errorHandler.js";
+import { requestLogger } from "./src/middlewares/requestLogger.js";
+import { errorLogger } from "./src/middlewares/errorLogger.js";
+import { createLimiter } from "./src/redis/rateLimit.js";
+import { env } from "./src/config/env.js";
 
 const app = express();
 

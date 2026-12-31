@@ -1,6 +1,6 @@
 import { rateLimit } from "express-rate-limit";
 import { RedisStore } from "rate-limit-redis";
-import { rateLimitStoreRedis } from "./client.js";
+import { rateLimitStoreRedis } from "./clients.js";
 
 export function createLimiter({
   prefix,
