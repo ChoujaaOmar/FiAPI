@@ -14,14 +14,14 @@ export function generatePin() {
   return result;
 }
 
-export const verifyPin = async (accId, pin) => {
+export const verifyPin = async (userId, accId, pin) => {
   if (!pin) {
     throw new AppError(400, "Pin is required!");
   }
   if (!accId) {
     throw new AppError(400, "Account Id is missing!");
   }
-  const results = await query("SELECT pin_hash FROM accounts WHERE acc_id=$1", [
+  const results = await query("SELECT pin_hash FROM accounts WHERE user_id=$1 AND acc_id= $2", [userId,
     accId,
   ]);
 
