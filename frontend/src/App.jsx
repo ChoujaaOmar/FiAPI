@@ -1,7 +1,7 @@
-import api, { errorText, getToken, setToken } from './api'
-import Field from './Field'
-import {formData } from "./fromData"
-import Dashboard from './Dashboard'
+import api, { errorText, getToken, setToken } from './api/api'
+import Field from './components/Field'
+import {formData } from "./utils/fromData"
+import Dashboard from './pages/Dashboard'
 import { useEffect, useState } from 'react'
 
 function Auth({ onLogin }) {

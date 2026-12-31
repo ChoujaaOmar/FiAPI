@@ -1,0 +1,54 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import { routerV1 } from "./routes.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
+import { requestLogger } from "./middlewares/requestLogger.js";
+import { errorLogger } from "./middlewares/errorLogger.js";
+import { createLimiter } from "./redis/rateLimit.js";
+import { env } from "./config/env.js";
+
+const app = express();
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "29kb" }));
+app.use(cookieParser(env.COOKIE_SECRET));
+app.use(
+  helmet({
+    hsts: false,
+    // contentSecurityPolicy: {
+    //   directives: {
+    //     defaultSrc: ["'self'"],
+    //     scriptSrc: ["'self'"],
+    //     imgSrc: ["'self'"],
+    //     styleSrc: ["'self'"],
+    //   },
+    // },
+    contentSecurityPolicy: false,
+  }),
+);
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  }),
+);
+const apiLimiter = createLimiter({
+  prefix: "api",
+  windowMs: 60 * 1000,
+  max: 100,
+  passOnStoreError: true,
+});
+app.use("/api", apiLimiter);
+
+app.use(requestLogger);
+app.use("/api/v1", routerV1);
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "success", message: "ok" });
+});
+
+app.use(errorLogger);
+app.use(errorHandler);
+
+export default app;

@@ -71,7 +71,7 @@ This starts the API on `http://localhost:3000` and the web app on Vite's address
 To run them separately:
 
 ```bash
-cd backend && nodemon server.js
+cd backend && nodemon src/server.js
 cd frontend && npm run dev
 ```
 
