@@ -6,7 +6,7 @@ import { delCache } from "../lib/cache.js";
 import { cacheKeys } from "../config/cacheKeys.js";
 
 export const deposit = async (userId, accId, amount, pin) => {
-  await verifyPin(accId, pin);
+  await verifyPin(userId, accId, pin);
   const pgClient = await pool.connect();
 
   try {
@@ -48,7 +48,7 @@ export const deposit = async (userId, accId, amount, pin) => {
 };
 
 export const withdraw = async (userId, accId, amount, pin) => {
-  await verifyPin(accId, pin);
+  await verifyPin(userId, accId, pin);
   const pgClient = await pool.connect();
 
   try {
@@ -112,7 +112,7 @@ export const transfer = async (
   amount,
   pin,
 ) => {
-  await verifyPin(senderAccountId, pin);
+  await verifyPin(senderId, senderAccountId, pin);
   const pgClient = await pool.connect();
 
   try {
