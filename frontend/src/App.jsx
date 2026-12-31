@@ -1,49 +1,10 @@
-import api, { errorText, getToken, setToken } from './api/api'
-import Field from './components/Field'
-import {formData } from "./utils/fromData"
-import Dashboard from './pages/Dashboard'
 import { useEffect, useState } from 'react'
+import api, { getToken, setToken } from './api/api'
+import { ToastProvider, useToast } from './context/ToastContext'
+import AuthView from './features/auth/AuthView'
+import Dashboard from './pages/Dashboard'
 
-function Auth({ onLogin }) {
-  const [isNew, setIsNew] = useState(false)
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  async function submit(e) {
-    const body = formData(e)
-    setBusy(true)
-    setError('')
-    try {
-      if (isNew) await api.post('/auth/register', body)
-      const { data } = await api.post('/auth/login', { email: body.email, password: body.password })
-      setToken(data.data.accessToken)
-      onLogin()
-    } catch (err) {
-      setError(errorText(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <main className="auth">
-      <h1>FiAPI Bank</h1>
-      <form onSubmit={submit}>
-        {isNew && <Field label="Full name (6–30 letters)" name="userName" />}
-        {isNew && <Field label="CIN (like A1234567)" name="cin" pattern="[A-Z][0-9]{7}" />}
-        <Field label="Email" name="email" type="email" />
-        <Field label="Password" name="password" type="password" />
-        {isNew && <small>8+ characters with upper, lower, number and one of @$!%*?&amp;</small>}
-        {error && <p className="error" role="alert">{error}</p>}
-        <button disabled={busy}>{isNew ? 'Create profile' : 'Log in'}</button>
-      </form>
-      <button className="link" onClick={() => { setIsNew(!isNew); setError('') }}>
-        {isNew ? 'I already have a profile' : 'Create a new profile'}
-      </button>
-    </main>
-  )
-}
-let session // prevents a double refresh in React StrictMode
+let session
 
 function restore() {
   if (getToken()) return Promise.resolve(true)
@@ -53,8 +14,9 @@ function restore() {
   )
 }
 
-export default function App() {
+function Shell() {
   const [loggedIn, setLoggedIn] = useState(null)
+  const toast = useToast()
 
   useEffect(() => {
     session ??= restore()
@@ -66,12 +28,21 @@ export default function App() {
       await api.post('/auth/logout')
       setToken(null)
       setLoggedIn(false)
+      toast.push({ title: 'Signed out', message: 'Your session was closed cleanly.', tone: 'info' })
     } catch {
-      alert('Logout failed, try again.')
+      toast.push({ title: 'Logout failed', message: 'Could not revoke session, try again.', tone: 'error' })
     }
   }
 
-  if (loggedIn === null) return <main>Loading…</main>
-  if (!loggedIn) return <Auth onLogin={() => setLoggedIn(true)} />
+  if (loggedIn === null) return <main className="shell shell--center">Loading…</main>
+  if (!loggedIn) return <AuthView onLogin={() => setLoggedIn(true)} />
   return <Dashboard onLogout={logout} />
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <Shell />
+    </ToastProvider>
+  )
 }

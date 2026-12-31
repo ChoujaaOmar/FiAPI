@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import api, { errorText } from '../api/api'
-import  { formData } from '../utils/fromData'
+import { ConfirmModal } from '../components/ConfirmModal'
+import { PinRevealModal } from '../components/PinRevealModal'
+import { TopNav } from '../components/TopNav'
+import { useToast } from '../context/ToastContext'
+import { AccountsList } from '../features/accounts/AccountsList'
+import { OpenAccountCard } from '../features/accounts/OpenAccountCard'
+import { SettingsView } from '../features/settings/SettingsView'
+import { MoveMoneyCard } from '../features/transactions/MoveMoneyCard'
+import { formData } from '../utils/fromData'
 
-import Field  from '../components/Field'
 const money = (n, currency) =>
-  Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ' + currency
+  `${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 })} ${currency}`
 
 export default function Dashboard({ onLogout }) {
   const [user, setUser] = useState(null)
   const [accounts, setAccounts] = useState([])
   const [selected, setSelected] = useState('')
+  const [tab, setTab] = useState('overview')
   const [action, setAction] = useState('deposit')
-  const [notice, setNotice] = useState(null)
   const [newPin, setNewPin] = useState(null)
+  const [confirmState, setConfirmState] = useState(null)
   const [log, setLog] = useState([])
   const [busy, setBusy] = useState(false)
-  // the backend caches GET /user and doesn't clear it on create/delete
   const created = useRef(new Set())
+  const toast = useToast()
 
   const load = useCallback(async () => {
     try {
@@ -26,33 +34,37 @@ export default function Dashboard({ onLogout }) {
       const results = await Promise.allSettled([...ids].map((id) => api.get(`/accounts/${id}`)))
       setAccounts(results.filter((r) => r.status === 'fulfilled').map((r) => r.value.data.data))
     } catch (err) {
-      setNotice({ bad: true, text: errorText(err) })
+      toast.push({ title: 'Sync failed', message: errorText(err), tone: 'error' })
     }
-  }, [])
+  }, [toast])
 
-useEffect(() => {
-  Promise.resolve().then(load)
-}, [load])
+  useEffect(() => {
+    Promise.resolve().then(load)
+  }, [load])
+
   const current = accounts.find((a) => a.accId === selected) || accounts[0]
-  const totals = accounts.reduce((t, a) => ({ ...t, [a.currency]: (t[a.currency] || 0) + Number(a.balance) }), {})
+  const totals = accounts.reduce(
+    (t, a) => ({ ...t, [a.currency]: (t[a.currency] || 0) + Number(a.balance) }),
+    {},
+  )
 
   async function run(request, form, after) {
     setBusy(true)
-    setNotice(null)
     try {
       const { data } = await request()
       after?.(data)
       form?.reset()
-      setNotice({ text: data.message })
+      toast.push({ title: 'Success', message: data.message || 'Action completed.', tone: 'success' })
       await load()
     } catch (err) {
-      setNotice({ bad: true, text: errorText(err) })
+      toast.push({ title: 'Action failed', message: errorText(err), tone: 'error' })
     } finally {
       setBusy(false)
     }
   }
 
   function move(e) {
+    if (!current) return
     const body = formData(e)
     const idKey = action === 'transfer' ? 'senderAccountId' : 'accId'
     run(
@@ -71,110 +83,136 @@ useEffect(() => {
     })
   }
 
-  function closeAccount() {
-    if (!window.confirm(`Close "${current.nickname}"?`)) return
-    run(() => api.delete(`/accounts/${current.accId}`), null, () => created.current.delete(current.accId))
-  }
-
-  function changeEmail(e) {
-    const body = formData(e)
-    run(() => api.patch('/user/email', body), e.target)
-  }
-
-  async function deleteProfile() {
-    if (!window.confirm('Delete your profile permanently?')) return
-    try {
-      await api.delete('/user')
-      onLogout()
-    } catch (err) {
-      setNotice({ bad: true, text: errorText(err) })
+  async function handleConfirm() {
+    if (confirmState === 'close-account' && current) {
+      await run(
+        () => api.delete(`/accounts/${current.accId}`),
+        null,
+        () => created.current.delete(current.accId),
+      )
+      setConfirmState(null)
+    } else if (confirmState === 'delete-profile') {
+      setBusy(true)
+      try {
+        await api.delete('/user')
+        toast.push({ title: 'Profile deleted', message: 'Your account has been removed.', tone: 'info' })
+        onLogout()
+      } catch (err) {
+        toast.push({ title: 'Delete failed', message: errorText(err), tone: 'error' })
+      } finally {
+        setBusy(false)
+        setConfirmState(null)
+      }
     }
   }
 
-  if (!user) return <main>{notice ? <><p className="error">{notice.text}</p><button onClick={onLogout}>Log out</button></> : 'Loading…'}</main>
+  function changeEmail(e) {
+    run(() => api.patch('/user/email', formData(e)), e.target)
+  }
+
+  if (!user) {
+    return (
+      <main className="shell shell--center">
+        <div className="skeleton-card">Loading FiAPI Vault…</div>
+      </main>
+    )
+  }
 
   return (
-    <main>
-      <header>
+    <main className="shell">
+      <TopNav user={user} tab={tab} onTab={setTab} onLogout={onLogout} />
+
+      <section className="hero-balance" aria-label="Total balances">
         <div>
-          <h1>FiAPI Bank</h1>
-          <p>{user.userName}, {user.email}</p>
+          <span className="hero-balance__label">Portfolio Liquidity</span>
+          <div className="total">
+            {Object.entries(totals).map(([c, v]) => <span key={c}>{money(v, c)}</span>)}
+            {!accounts.length && <span>Open your first account to get started.</span>}
+          </div>
         </div>
-        <button className="link" onClick={onLogout}>Log out</button>
-      </header>
+        <div className="hero-balance__meta">{accounts.length} active account(s)</div>
+      </section>
 
-      <p className="total">
-        {Object.entries(totals).map(([c, v]) => <span key={c}>{money(v, c)}</span>)}
-        {!accounts.length && <span>Open your first account below.</span>}
-      </p>
-
-      {newPin && (
-        <p className="pin" role="alert">
-          PIN for {newPin.nickname}: <strong>{newPin.pin}</strong>. Save it now, it is shown only once.
-          <button className="link" onClick={() => setNewPin(null)}>I saved it</button>
-        </p>
+      {tab === 'overview' && (
+        <>
+          <AccountsList
+            accounts={accounts}
+            currentId={current?.accId}
+            money={money}
+            onSelect={setSelected}
+          />
+          <div className="columns">
+            <MoveMoneyCard
+              account={current}
+              action={action}
+              onActionChange={setAction}
+              onSubmit={move}
+              onRequestClose={() => setConfirmState('close-account')}
+              busy={busy}
+            />
+            <OpenAccountCard onSubmit={openAccount} busy={busy} />
+          </div>
+        </>
       )}
-      {notice && <p className={notice.bad ? 'error' : 'ok'} role="status">{notice.text}</p>}
 
-      <ul className="accounts">
-        {accounts.map((a) => (
-          <li key={a.accId}>
-            <button aria-pressed={a === current} onClick={() => setSelected(a.accId)}>
-              <span>{a.nickname}<small>RIB {a.rib}</small></span>
-              <b>{money(a.balance, a.currency)}</b>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      <div className="columns">
-        {current && (
-          <section>
-            <h2>Move money from {current.nickname}</h2>
-            <nav>
-              {['deposit', 'withdraw', 'transfer'].map((x) => (
-                <button key={x} aria-pressed={x === action} onClick={() => setAction(x)}>{x}</button>
-              ))}
-            </nav>
-            <form onSubmit={move}>
-              {action === 'transfer' && <Field label="Receiver RIB (24 digits)" name="receiverRib" pattern="[0-9]{24}" />}
-              <Field label="Amount" name="amount" type="number" min="0.01" step="0.01" />
-              <Field label="PIN" name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength="4" />
-              <button disabled={busy}>Confirm {action}</button>
-            </form>
-            <button className="link danger" onClick={closeAccount} disabled={busy}>Close this account</button>
+      {tab === 'accounts' && (
+        <div className="columns">
+          <section className="card">
+            <div className="card__head"><h2>All Accounts</h2></div>
+            <AccountsList
+              accounts={accounts}
+              currentId={current?.accId}
+              money={money}
+              onSelect={(id) => { setSelected(id); setTab('overview') }}
+            />
           </section>
-        )}
+          <OpenAccountCard onSubmit={openAccount} busy={busy} />
+        </div>
+      )}
 
-        <section>
-          <h2>Open an account</h2>
-          <form onSubmit={openAccount}>
-            <Field label="Nickname (letters only)" name="nickname" minLength="3" maxLength="20" pattern="[A-Za-z ]+" />
-            <Field label="Opening balance" name="balance" type="number" min="0" step="0.01" defaultValue="0" />
-            <label>Currency
-              <select name="currency"><option>MAD</option><option>USD</option><option>EUR</option></select>
-            </label>
-            <button disabled={busy}>Open account</button>
-          </form>
-        </section>
-      </div>
-
-      {log.length > 0 && (
-        <section>
-          <h2>This session</h2>
-          {log.map((l) => <p key={l.id}>{l.action}: {money(l.amount, l.account.currency)}, {l.account.nickname}</p>)}
+      {tab === 'activity' && (
+        <section className="card">
+          <div className="card__head"><h2>Session Activity</h2></div>
+          {log.length ? (
+            <ul className="activity-list">
+              {log.map((l) => (
+                <li key={l.id}>
+                  <strong>{l.action}</strong>
+                  <span>{l.account.nickname}</span>
+                  <b>{money(l.amount, l.account.currency)}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No movements recorded in this session yet.</p>
+          )}
         </section>
       )}
 
-      <details>
-        <summary>Profile settings (CIN {user.cin})</summary>
-        <form onSubmit={changeEmail}>
-          <Field label="New email" name="email" type="email" />
-          <Field label="Current password" name="password" type="password" />
-          <button disabled={busy}>Change email</button>
-        </form>
-        <button className="link danger" onClick={deleteProfile}>Delete my profile</button>
-      </details>
+      {tab === 'security' && (
+        <SettingsView
+          user={user}
+          onChangeEmail={changeEmail}
+          onRequestDelete={() => setConfirmState('delete-profile')}
+          busy={busy}
+        />
+      )}
+
+      <PinRevealModal pinData={newPin} onClose={() => setNewPin(null)} />
+      <ConfirmModal
+        open={Boolean(confirmState)}
+        danger
+        busy={busy}
+        title={confirmState === 'delete-profile' ? 'Delete profile permanently?' : `Close "${current?.nickname}"?`}
+        description={
+          confirmState === 'delete-profile'
+            ? 'This revokes your access and removes your profile data.'
+            : 'Closing an account cannot be undone once confirmed.'
+        }
+        confirmLabel={confirmState === 'delete-profile' ? 'Delete profile' : 'Close account'}
+        onConfirm={handleConfirm}
+        onCancel={() => !busy && setConfirmState(null)}
+      />
     </main>
   )
 }
