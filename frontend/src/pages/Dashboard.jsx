@@ -66,6 +66,7 @@ export default function Dashboard({ onLogout }) {
   function move(e) {
     if (!current) return
     const body = formData(e)
+    if (body.receiverRib) body.receiverRib = body.receiverRib.replace(/\s/g, '')
     const idKey = action === 'transfer' ? 'senderAccountId' : 'accId'
     run(
       () => api.post(`/transactions/${action}`, { ...body, [idKey]: current.accId }),
@@ -110,6 +111,14 @@ export default function Dashboard({ onLogout }) {
     run(() => api.patch('/user/email', formData(e)), e.target)
   }
 
+  function changeName(e) {
+    run(() => api.patch('/user/username', formData(e)), e.target)
+  }
+
+  function changePassword(e) {
+    run(() => api.patch('/user/password', formData(e)), e.target)
+  }
+
   if (!user) {
     return (
       <main className="shell shell--center">
@@ -144,6 +153,7 @@ export default function Dashboard({ onLogout }) {
           <div className="columns">
             <MoveMoneyCard
               account={current}
+              accounts={accounts}
               action={action}
               onActionChange={setAction}
               onSubmit={move}
@@ -193,6 +203,8 @@ export default function Dashboard({ onLogout }) {
         <SettingsView
           user={user}
           onChangeEmail={changeEmail}
+          onChangeName={changeName}
+          onChangePassword={changePassword}
           onRequestDelete={() => setConfirmState('delete-profile')}
           busy={busy}
         />

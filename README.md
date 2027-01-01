@@ -1,16 +1,17 @@
 # FiAPI
 
-A banking simulation with a REST API (Node.js, Express, PostgreSQL, Redis) and a React web app.
+A banking simulation: a REST API built with Node.js, Express, PostgreSQL and Redis, with a React web app.
 
 > ⚠️ Learning project. It is not ready for production or real money.
 
 ## Features
 
 - Register, log in and log out, with automatic access token refresh
-- Open and close accounts in MAD, USD or EUR, each with a generated RIB and 4-digit PIN
+- Accounts in MAD, USD or EUR, each with a generated RIB and 4-digit PIN
 - Deposit, withdraw and transfer money, protected by the account PIN
-- Change your email or delete your profile
-- Web dashboard with balances, totals per currency and a log of the current session's operations
+- PIN lock after 4 wrong attempts
+- Change your name or email, once every 15 days each
+- Web dashboard with balances, totals per currency, a session log and profile settings
 
 ## Tech stack
 
@@ -32,33 +33,31 @@ cd FiAPI
 npm install
 npm install --prefix backend
 npm install --prefix frontend
+cp backend/.env.example backend/.env
 ```
 
-## Environment variables
+## Configuration
 
-Create `backend/.env`:
+Fill in `backend/.env`:
 
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=your_password
-DB_NAME=fiapi
+| Variable | Description |
+|---|---|
+| `DB_HOST`, `DB_PORT` | PostgreSQL address (default `localhost:5432`) |
+| `DB_USER`, `DB_PASSWORD` | PostgreSQL credentials (required) |
+| `DB_NAME` | Application database, created if missing (required) |
+| `DEFAULT_DB` | Existing database used to create `DB_NAME` |
+| `REDIS_URL` | Default `redis://127.0.0.1:6379` |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET` | Required, at least 16 characters each |
+| `BANK_CODE`, `BRANCH_CODE` | Required, 3 characters each |
+| `RIB_CHECK_KEY` | Required, 2 characters |
+| `DEFAULT_CURRENCY` | Default `MAD` |
+| `SALT_ROUNDS` | bcrypt cost, default 10 |
 
-REDIS_URL=redis://127.0.0.1:6379
+To generate a secret:
 
-# at least 16 characters each
-JWT_ACCESS_SECRET=replace_with_a_long_random_string
-JWT_REFRESH_SECRET=replace_with_another_long_random_string
-COOKIE_SECRET=replace_with_a_third_long_random_string
-
-BANK_CODE=000
-BRANCH_CODE=000
-RIB_CHECK_KEY=00
-DEFAULT_CURRENCY=MAD
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
-
-Optional: `NODE_ENV`, `DB_POOL_MAX` (10), `DB_POOL_MIN` (0), `DB_SSL_REJECT_UNAUTHORIZED` (used in production).
 
 ## Run
 
@@ -66,14 +65,9 @@ Optional: `NODE_ENV`, `DB_POOL_MAX` (10), `DB_POOL_MIN` (0), `DB_SSL_REJECT_UNAU
 npm run dev
 ```
 
-This starts the API on `http://localhost:3000` and the web app on Vite's address, usually `http://localhost:5173`. Vite forwards `/api` requests to the backend. The database and tables are created on first start.
+The API runs on `http://localhost:3000` and the web app on `http://localhost:5173` (Vite's default). Vite forwards `/api` to the backend. Tables and triggers are created at startup.
 
-To run them separately:
-
-```bash
-cd backend && nodemon src/server.js
-cd frontend && npm run dev
-```
+> **Upgrading from an older version:** existing tables are not altered. Drop your development database and restart so it is recreated with the new columns. This erases its data.
 
 ## API
 
@@ -86,6 +80,7 @@ Base path: `/api/v1`. Protected routes need `Authorization: Bearer <accessToken>
 | POST | `/auth/refresh` | Refresh cookie | None |
 | POST | `/auth/logout` | Refresh cookie | None |
 | GET | `/user` | Bearer | None |
+| PATCH | `/user` | Bearer | `userName` |
 | PATCH | `/user/email` | Bearer | `email` (new), `password` |
 | DELETE | `/user` | Bearer | None |
 | POST | `/accounts` | Bearer | `nickname`, `balance`, `currency` |
@@ -97,18 +92,17 @@ Base path: `/api/v1`. Protected routes need `Authorization: Bearer <accessToken>
 
 Health check: `GET /api/health`
 
-### Validation rules
+### Rules
 
 | Field | Rule |
 |---|---|
-| `userName` | 6–30 letters and spaces, saved in lowercase |
+| `userName` | 6–30 **lowercase** letters and spaces |
 | `cin` | One capital letter and 7 digits, like `A1234567` |
 | `password` | 12–64 characters with upper, lower, number and symbol, no spaces |
 | `nickname` | 3–20 letters and spaces, unique per user |
-| `balance` | 0 or more, default 0 |
 | `currency` | `MAD`, `USD` or `EUR` |
+| `balance`, `amount` | Multiples of 100 (opening balance may be 0) |
 | `pin` | 4 digits, shown once when the account is created |
-| `amount` | Greater than 0 |
 | `receiverRib` | 24 characters |
 
 An account can only be closed when its balance is 0.
@@ -118,39 +112,43 @@ An account can only be closed when its balance is 0.
 ```bash
 curl -X POST http://localhost:3000/api/v1/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"userName":"Test User","email":"test@example.com","cin":"A1234567","password":"Str0ng!Passw0rd"}'
+  -d '{"userName":"test user","email":"test@example.com","cin":"A1234567","password":"Str0ng!Passw0rd"}'
 ```
 
 ## Security, caching and limits
 
 - Access tokens last 15 minutes. Refresh tokens last 7 days, in a signed, HTTP-only, `SameSite=Strict` cookie, and are stored as SHA-256 hashes.
 - Passwords and PINs are hashed with bcrypt.
+- 4 wrong PINs lock the account's PIN for 15 minutes (`423`).
+- Database triggers enforce the 15-day change limit (`429`).
 - Withdrawals and transfers lock rows with `SELECT ... FOR UPDATE`.
-- User data is cached in Redis for about 120 s and account data for about 50 s, and cleared after changes.
+- Redis caches user data for about 120 s and account data for about 50 s.
 - Rate limits: 100 requests per minute on `/api`, and a separate 100 per minute on `/api/v1/auth`.
 
 ## Project structure
 
 ```
 FiAPI/
-├── package.json        # runs backend and frontend together
+├── package.json            # runs backend and frontend together
 ├── backend/
 │   ├── app.js
 │   ├── server.js
+│   ├── .env.example
 │   └── src/
-│       ├── config/
-│       ├── controllers/
-│       ├── errors/
-│       ├── lib/
+│       ├── routes.js
+│       ├── config/         # environment validation
+│       ├── db/             # pool, tables, triggers
+│       ├── redis/          # clients, cache, keys, rate limiting
 │       ├── middlewares/
-│       ├── routes/v1/
-│       ├── schemas/
-│       ├── services/
-│       └── utils/
+│       ├── errors/
+│       ├── utils/
+│       └── modules/        # auth, users, accounts, transactions
 └── frontend/
-    ├── vite.config.js
     └── src/
-        ├── App.jsx        # login and registration
-        ├── Dashboard.jsx  # accounts and transactions
-        └── api.js         # Axios client and token refresh
+        ├── api/            # Axios client and token refresh
+        ├── pages/
+        ├── features/       # auth, accounts, transactions, settings
+        ├── components/
+        ├── context/        # toast messages
+        └── styles/
 ```
