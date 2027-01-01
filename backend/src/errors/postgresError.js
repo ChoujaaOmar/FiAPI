@@ -87,7 +87,8 @@ export function handlePostgresError(err) {
       const field = err.constraint || null;
       const retryAfter = err.detail || null;
       const message = err.message || "DataBase Error!";
-      return new AppError(429, message, code, { field, retryAfter });
+
+      return new AppError(429,`Username can only be updated once every 15 days ` , code);
     }
 
     default:
