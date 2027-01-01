@@ -8,7 +8,7 @@ import {
   indexes,
   refrechTokenTable,
   triggersAndFunctions,
-} from "./tables.js";
+} from "./schemas.js";
 
 function assertSafeIdentifier(name) {
   if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {

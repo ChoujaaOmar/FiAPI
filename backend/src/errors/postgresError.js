@@ -10,19 +10,19 @@ export function handlePostgresError(err) {
       return new AppError(409, `${field} already exists`);
     }
     case "23503": // foreign key
-      return new AppError("Referenced resource does not exist", 400, code);
+      return new AppError(400, "Referenced resource does not exist", code);
     case "23502": // not null
-      return new AppError(`Field ${err.column} is required`, 400, code);
+      return new AppError(400, `Field ${err.column} is required`, code);
     case "23514": // check
-      return new AppError("Invalid value provided", 400, code);
+      return new AppError(400, "Invalid value provided", code);
     case "22P02": // invalid uuid
-      return new AppError("Invalid ID format", 400, code);
+      return new AppError(400, "Invalid ID format", code);
     case "P0001": {
-      // invalid uuid
+      // change attribute multi-times
       const field = err.constraint || null;
       const retryAfter = err.detail || null;
       const message = err.message || "DataBase Error!";
-      return new AppError(err.message, 429, code, { field, retryAfter });
+      return new AppError(429, message, code, { field, retryAfter });
     }
 
     default:
