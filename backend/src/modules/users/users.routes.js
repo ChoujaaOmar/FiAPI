@@ -21,14 +21,7 @@ userRouter.patch(
 );
 
 userRouter.patch(
-  "/",
-  validateBody(userSchema.pick({ userName: true })),
-  authenticate,
-  userController.updateUserName,
-);
-
-userRouter.patch(
-  "/",
+  "/password", // was "/"
   validateBody(passwordUpdateSchema),
   authenticate,
   userController.updatePassword,

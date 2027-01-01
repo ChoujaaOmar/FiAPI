@@ -2,7 +2,7 @@ import Field from '../../components/Field'
 
 const ACTIONS = ['deposit', 'withdraw', 'transfer']
 
-export function MoveMoneyCard({ account, action, onActionChange, onSubmit, onRequestClose, busy }) {
+export function MoveMoneyCard({ account, accounts, action, onActionChange, onSubmit, onRequestClose, busy }) {
   if (!account) return null
 
   return (
@@ -27,9 +27,16 @@ export function MoveMoneyCard({ account, action, onActionChange, onSubmit, onReq
 
       <form onSubmit={onSubmit}>
         {action === 'transfer' && (
-          <Field label="Receiver RIB (24 digits)" name="receiverRib" pattern="[0-9]{24}" />
+          <>
+            <Field label="Receiver RIB (24 digits)" name="receiverRib" list="own-ribs" inputMode="numeric" pattern="( *[0-9]){24} *" />
+            <datalist id="own-ribs">
+              {accounts.filter((a) => a.accId !== account.accId).map((a) => (
+                <option key={a.accId} value={a.rib}>{a.nickname}</option>
+              ))}
+            </datalist>
+          </>
         )}
-        <Field label="Amount" name="amount" type="number" min="0.01" step="0.01" />
+        <Field label="Amount" name="amount" type="number" min="100" step="100" />
         <Field
           label="PIN"
           name="pin"

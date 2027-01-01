@@ -23,6 +23,9 @@ export function AccountsList({ accounts, currentId, money, onSelect }) {
             </span>
             <b>{money(a.balance, a.currency)}</b>
           </button>
+          <button type="button" className="link" onClick={() => navigator.clipboard?.writeText(a.rib)}>
+            Copy RIB
+          </button>
         </li>
       ))}
     </ul>

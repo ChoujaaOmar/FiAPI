@@ -57,7 +57,7 @@ export default function AuthView({ onLogin }) {
             <Field label="Password" name="password" type="password" />
             {isNew && (
               <small className="hint">
-                8+ chars with uppercase, lowercase, number, and one of @$!%*?&amp;
+                12–64 characters with uppercase, lowercase, a number and a symbol, no spaces.
               </small>
             )}
             {error && <p className="error" role="alert">{error}</p>}
