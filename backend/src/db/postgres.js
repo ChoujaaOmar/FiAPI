@@ -1,5 +1,5 @@
-import {env} from "../config/env.js";
-import {  Client } from "pg";
+import { env } from "../config/env.js";
+import { Client } from "pg";
 import { pool } from "./pool.js";
 import {
   usersTable,
@@ -7,8 +7,15 @@ import {
   transactionsTable,
   indexes,
   refrechTokenTable,
-} from "./tables.js";
+  triggersAndFunctions,
+} from "./schemas.js";
 
+function assertSafeIdentifier(name) {
+  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
+    throw new Error(`Unsafe SQL identifier: ${name}`);
+  }
+  return `"${name}"`;
+}
 
 export async function createDatabase() {
   const client = new Client({
@@ -21,26 +28,29 @@ export async function createDatabase() {
 
   await client.connect();
 
-  const check = await client.query(
-    "SELECT 1 FROM pg_database WHERE datname=$1",
-    [env.DB_NAME],
-  );
-  if (check.rowCount === 0) {
-    try {
-      await client.query(`CREATE DATABASE ${env.DB_NAME}`);
-      console.log(`${env.DB_NAME} DataBase created`);
-    } catch (e) {
-      console.log("error creating the database: ", e.message);
-      process.exit(0);
-    }
-  }
+  try {
+    const check = await client.query(
+      "SELECT 1 FROM pg_database WHERE datname = $1",
+      [env.DB_NAME],
+    );
 
-  await client.end();
+    if (check.rowCount === 0) {
+      const safeDbName = assertSafeIdentifier(env.DB_NAME);
+      await client.query(`CREATE DATABASE ${safeDbName}`);
+      console.log(`${env.DB_NAME} DataBase created`);
+    }
+  } catch (e) {
+    console.error("Error creating the database:", e.message);
+    process.exit(1);
+  } finally {
+    await client.end();
+  }
 }
 
 export const connect = async () => {
   const pgClient = await pool.connect();
   try {
+    await pgClient.query("BEGIN");
     await pgClient.query('CREATE EXTENSION IF NOT EXISTS "pgcrypto";');
 
     await pgClient.query(usersTable);
@@ -52,15 +62,20 @@ export const connect = async () => {
       await pgClient.query(indexQuery);
     }
 
+    await pgClient.query(triggersAndFunctions);
+    await pgClient.query("COMMIT");
+
     console.log(
       `PostgreSQL connected successfully to database: ${env.DB_NAME}`,
     );
   } catch (err) {
-    console.log(`Database error: ${err}`);
+    try {
+      await pgClient.query("ROLLBACK");
+    } catch {
+    }
+    console.error("Database error:", err);
     process.exit(1);
   } finally {
     pgClient.release();
   }
 };
-
-

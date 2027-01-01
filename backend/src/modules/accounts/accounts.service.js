@@ -60,14 +60,9 @@ export const createAccount = async (
   } catch (e) {
     try {
       await client.query("ROLLBACK");
-    } catch (rollbackError) {
-      console.error("Rollback failed:", rollbackError);
-    }
-    if (e instanceof AppError) {
-      throw e;
-    }
-    console.log(e);
-    throw new AppError(500, "failed to create the account!");
+    } catch {}
+
+    throw e;
   } finally {
     client.release();
   }
@@ -148,14 +143,9 @@ export const deleteAccount = async (userId, accId) => {
   } catch (e) {
     try {
       await pgClient.query("ROLLBACK");
-    } catch (e) {
-      console.log("failed to rollback: ", e);
-      throw new AppError(500, "failed to RollBack");
-    }
-    if (e instanceof AppError) {
-      throw e;
-    }
-    throw new AppError(500, "Failed to Delete Account!");
+    } catch {}
+
+    throw e;
   } finally {
     pgClient.release();
   }
