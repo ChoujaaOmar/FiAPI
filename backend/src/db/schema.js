@@ -52,8 +52,9 @@ BEGIN
     IF NEW.user_name IS DISTINCT FROM OLD.user_name THEN
       IF OLD.user_name_updated_at IS NOT NULL
          AND CURRENT_TIMESTAMP < OLD.user_name_updated_at + cooldown THEN
-        RAISE EXCEPTION 'user_name can only be updated once every 15 days'
+        RAISE EXCEPTION 'Username can only be updated once every 15 days'
           USING ERRCODE = 'P0001',
+                CONSTRAINT = 'user_name',
                 DETAIL = to_char(OLD.user_name_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
       END IF;
       NEW.user_name_updated_at = CURRENT_TIMESTAMP;
@@ -64,6 +65,7 @@ BEGIN
          AND CURRENT_TIMESTAMP < OLD.email_updated_at + cooldown THEN
         RAISE EXCEPTION 'email can only be updated once every 15 days'
           USING ERRCODE = 'P0001',
+                CONSTRAINT = 'email',
                 DETAIL = to_char(OLD.email_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
       END IF;
       NEW.email_updated_at = CURRENT_TIMESTAMP;
@@ -72,8 +74,9 @@ BEGIN
     IF NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN
       IF OLD.password_updated_at IS NOT NULL
          AND CURRENT_TIMESTAMP < OLD.password_updated_at + cooldown THEN
-        RAISE EXCEPTION 'password_hash can only be updated once every 15 days'
+        RAISE EXCEPTION 'Password can only be updated once every 15 days'
           USING ERRCODE = 'P0001',
+                CONSTRAINT = 'password_hash',
                 DETAIL = to_char(OLD.password_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
       END IF;
       NEW.password_updated_at = CURRENT_TIMESTAMP;
@@ -94,18 +97,20 @@ BEGIN
     IF NEW.nickname IS DISTINCT FROM OLD.nickname THEN
       IF OLD.nickname_updated_at IS NOT NULL
          AND CURRENT_TIMESTAMP < OLD.nickname_updated_at + cooldown THEN
-        RAISE EXCEPTION 'nickname can only be updated once every 15 days'
+        RAISE EXCEPTION 'Nickname can only be updated once every 15 days'
           USING ERRCODE = 'P0001',
+                CONSTRAINT = 'nickname',
                 DETAIL = to_char(OLD.nickname_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
       END IF;
       NEW.nickname_updated_at = CURRENT_TIMESTAMP;
     END IF;
-
+    
     IF NEW.pin_hash IS DISTINCT FROM OLD.pin_hash THEN
       IF OLD.pin_updated_at IS NOT NULL
          AND CURRENT_TIMESTAMP < OLD.pin_updated_at + cooldown THEN
-        RAISE EXCEPTION 'pin_hash can only be updated once every 15 days'
+        RAISE EXCEPTION 'Pin can only be updated once every 15 days'
           USING ERRCODE = 'P0001',
+                CONSTRAINT = 'pin_hash',
                 DETAIL = to_char(OLD.pin_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
       END IF;
       NEW.pin_updated_at = CURRENT_TIMESTAMP;
