@@ -4,6 +4,7 @@ const usersTable = `
     user_name VARCHAR(100) NOT NULL,
     user_name_updated_at TIMESTAMPTZ,
     email VARCHAR(255) UNIQUE NOT NULL,
+    email_updated_at TIMESTAMPTZ,
     cin VARCHAR(50) UNIQUE NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     num_accounts INT DEFAULT 0,
@@ -18,6 +19,7 @@ const accountsTable = `
     CREATE TABLE IF NOT EXISTS accounts (
     acc_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     nickname VARCHAR(50) NOT NULL,
+    nickname_updated_at TIMESTAMPTZ,
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
     bank_code VARCHAR(3) GENERATED ALWAYS AS (LEFT(rib,3)) STORED,
     rib VARCHAR(24) UNIQUE NOT NULL,
@@ -31,42 +33,6 @@ const accountsTable = `
     UNIQUE (nickname, user_id)
     );
 `;
-
-const transactionsTable = `
-    CREATE TABLE IF NOT EXISTS transactions (
-    tran_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    sender_acc_id UUID REFERENCES accounts(acc_id) ON DELETE SET NULL,
-    receiver_acc_id UUID REFERENCES accounts(acc_id) ON DELETE SET NULL,
-    type VARCHAR(20) NOT NULL CHECK (type IN ('DEPOSIT', 'WITHDRAWAL', 'TRANSFER', 'FEE', 'REVERSAL')),
-    amount NUMERIC(15, 2) NOT NULL CHECK (amount > 0),
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
-    );
-`;
-
-const refrechTokenTable = `
-    CREATE TABLE IF NOT EXISTS refresh_tokens (
-    token_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    token_hash TEXT NOT NULL UNIQUE,
-    expires_at TIMESTAMPTZ NOT NULL,
-    replaced_by_token_id UUID REFERENCES refresh_tokens(token_id) ON DELETE SET NULL,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    revoked_at TIMESTAMPTZ,
-    revoked_reason TEXT,
-    CONSTRAINT token_hash_not_empty CHECK(token_hash <> '')
-    );
-`;
-
-const indexes = [
-  "CREATE INDEX IF NOT EXISTS idx_accounts_user_id ON accounts(user_id);",
-  "CREATE INDEX IF NOT EXISTS idx_transactions_sender_account ON transactions(sender_acc_id);",
-  "CREATE INDEX IF NOT EXISTS idx_transactions_receiver_account ON transactions(receiver_acc_id);",
-  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_hash ON refresh_tokens(token_hash);",
-  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens(user_id);",
-  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at ON refresh_tokens(expires_at);"
-];
 
 const triggersAndFunctions = `
 CREATE OR REPLACE FUNCTION set_updated_at()
@@ -82,22 +48,36 @@ RETURNS TRIGGER AS $$
 DECLARE
   cooldown INTERVAL := INTERVAL '15 days';
 BEGIN
-  IF NEW.user_name IS DISTINCT FROM OLD.user_name THEN
-    IF OLD.user_name_updated_at IS NOT NULL
-       AND CURRENT_TIMESTAMP < OLD.user_name_updated_at + cooldown THEN
-      RAISE EXCEPTION 'user_name can only be updated once every 15 days'
-        USING ERRCODE = 'P0001';
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.user_name IS DISTINCT FROM OLD.user_name THEN
+      IF OLD.user_name_updated_at IS NOT NULL
+         AND CURRENT_TIMESTAMP < OLD.user_name_updated_at + cooldown THEN
+        RAISE EXCEPTION 'user_name can only be updated once every 15 days'
+          USING ERRCODE = 'P0001',
+                DETAIL = to_char(OLD.user_name_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+      END IF;
+      NEW.user_name_updated_at = CURRENT_TIMESTAMP;
     END IF;
-    NEW.user_name_updated_at = CURRENT_TIMESTAMP;
-  END IF;
 
-  IF NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN
-    IF OLD.password_updated_at IS NOT NULL
-       AND CURRENT_TIMESTAMP < OLD.password_updated_at + cooldown THEN
-      RAISE EXCEPTION 'password_hash can only be updated once every 15 days'
-        USING ERRCODE = 'P0001';
+    IF NEW.email IS DISTINCT FROM OLD.email THEN
+      IF OLD.email_updated_at IS NOT NULL
+         AND CURRENT_TIMESTAMP < OLD.email_updated_at + cooldown THEN
+        RAISE EXCEPTION 'email can only be updated once every 15 days'
+          USING ERRCODE = 'P0001',
+                DETAIL = to_char(OLD.email_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+      END IF;
+      NEW.email_updated_at = CURRENT_TIMESTAMP;
     END IF;
-    NEW.password_updated_at = CURRENT_TIMESTAMP;
+
+    IF NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN
+      IF OLD.password_updated_at IS NOT NULL
+         AND CURRENT_TIMESTAMP < OLD.password_updated_at + cooldown THEN
+        RAISE EXCEPTION 'password_hash can only be updated once every 15 days'
+          USING ERRCODE = 'P0001',
+                DETAIL = to_char(OLD.password_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+      END IF;
+      NEW.password_updated_at = CURRENT_TIMESTAMP;
+    END IF;
   END IF;
 
   NEW.updated_at = CURRENT_TIMESTAMP;
@@ -105,18 +85,31 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE FUNCTION enforce_accounts_pin_limit()
+CREATE OR REPLACE FUNCTION enforce_accounts_change_limits()
 RETURNS TRIGGER AS $$
 DECLARE
   cooldown INTERVAL := INTERVAL '15 days';
 BEGIN
-  IF NEW.pin_hash IS DISTINCT FROM OLD.pin_hash THEN
-    IF OLD.pin_updated_at IS NOT NULL
-       AND CURRENT_TIMESTAMP < OLD.pin_updated_at + cooldown THEN
-      RAISE EXCEPTION 'pin_hash can only be updated once every 15 days'
-        USING ERRCODE = 'P0001';
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.nickname IS DISTINCT FROM OLD.nickname THEN
+      IF OLD.nickname_updated_at IS NOT NULL
+         AND CURRENT_TIMESTAMP < OLD.nickname_updated_at + cooldown THEN
+        RAISE EXCEPTION 'nickname can only be updated once every 15 days'
+          USING ERRCODE = 'P0001',
+                DETAIL = to_char(OLD.nickname_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+      END IF;
+      NEW.nickname_updated_at = CURRENT_TIMESTAMP;
     END IF;
-    NEW.pin_updated_at = CURRENT_TIMESTAMP;
+
+    IF NEW.pin_hash IS DISTINCT FROM OLD.pin_hash THEN
+      IF OLD.pin_updated_at IS NOT NULL
+         AND CURRENT_TIMESTAMP < OLD.pin_updated_at + cooldown THEN
+        RAISE EXCEPTION 'pin_hash can only be updated once every 15 days'
+          USING ERRCODE = 'P0001',
+                DETAIL = to_char(OLD.pin_updated_at + cooldown, 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+      END IF;
+      NEW.pin_updated_at = CURRENT_TIMESTAMP;
+    END IF;
   END IF;
 
   NEW.updated_at = CURRENT_TIMESTAMP;
@@ -125,35 +118,28 @@ END;
 $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS trg_users_update_limits ON users;
-CREATE TRIGGER trg_users_update_limits
-BEFORE UPDATE ON users
+DROP TRIGGER IF EXISTS trg_users_write_limits ON users;
+CREATE TRIGGER trg_users_write_limits
+BEFORE INSERT OR UPDATE ON users
 FOR EACH ROW
 EXECUTE FUNCTION enforce_users_change_limits();
 
 DROP TRIGGER IF EXISTS trg_accounts_pin_limit ON accounts;
-CREATE TRIGGER trg_accounts_pin_limit
-BEFORE UPDATE ON accounts
+DROP TRIGGER IF EXISTS trg_accounts_write_limits ON accounts;
+CREATE TRIGGER trg_accounts_write_limits
+BEFORE INSERT OR UPDATE ON accounts
 FOR EACH ROW
-EXECUTE FUNCTION enforce_accounts_pin_limit();
+EXECUTE FUNCTION enforce_accounts_change_limits();
 
 DROP TRIGGER IF EXISTS trg_transactions_updated_at ON transactions;
 CREATE TRIGGER trg_transactions_updated_at
-BEFORE UPDATE ON transactions
+BEFORE INSERT OR UPDATE ON transactions
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at();
 
 DROP TRIGGER IF EXISTS trg_refresh_tokens_updated_at ON refresh_tokens;
 CREATE TRIGGER trg_refresh_tokens_updated_at
-BEFORE UPDATE ON refresh_tokens
+BEFORE INSERT OR UPDATE ON refresh_tokens
 FOR EACH ROW
 EXECUTE FUNCTION set_updated_at();
 `;
-
-export {
-  usersTable,
-  accountsTable,
-  transactionsTable,
-  refrechTokenTable,
-  indexes,
-  triggersAndFunctions
-};
