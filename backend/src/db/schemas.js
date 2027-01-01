@@ -23,7 +23,7 @@ const accountsTable = `
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
     bank_code VARCHAR(3) GENERATED ALWAYS AS (LEFT(rib,3)) STORED,
     rib VARCHAR(24) UNIQUE NOT NULL,
-    balance NUMERIC(15, 2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0),
+    balance NUMERIC(15, 2) NOT NULL DEFAULT 0.00 CHECK (balance >= 0 AND MOD(balance, 100) = 0),
     status VARCHAR(20) DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'CLOSED','BLOCKED' ,'FROZEN')),
     currency VARCHAR(3) DEFAULT 'MAD' NOT NULL,
     pin_hash VARCHAR(255) NOT NULL,
@@ -149,7 +149,6 @@ FOR EACH ROW
 EXECUTE FUNCTION set_updated_at();
 `;
 
-
 const transactionsTable = `
     CREATE TABLE IF NOT EXISTS transactions (
     tran_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -183,7 +182,7 @@ const indexes = [
   "CREATE INDEX IF NOT EXISTS idx_transactions_receiver_account ON transactions(receiver_acc_id);",
   "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_hash ON refresh_tokens(token_hash);",
   "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens(user_id);",
-  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at ON refresh_tokens(expires_at);"
+  "CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at ON refresh_tokens(expires_at);",
 ];
 
 export {
@@ -192,5 +191,5 @@ export {
   transactionsTable,
   refrechTokenTable,
   indexes,
-  triggersAndFunctions
+  triggersAndFunctions,
 };

@@ -38,10 +38,8 @@ export const deposit = async (userId, accId, amount, pin) => {
     } catch (rollbackError) {
       console.error("Rollback failed:", rollbackError);
     }
-    if (err instanceof AppError) {
-      throw err;
-    }
-    throw new AppError(500, "Deposit transaction failed");
+
+    throw err;
   } finally {
     pgClient.release();
   }
@@ -92,14 +90,7 @@ export const withdraw = async (userId, accId, amount, pin) => {
       console.error("Rollback failed:", rollbackError);
     }
 
-    if (err instanceof AppError) {
-      throw err;
-    }
-
-    throw new AppError(
-      500,
-      "An internal error occurred during the withdrawal.",
-    );
+    throw err;
   } finally {
     pgClient.release();
   }
@@ -118,7 +109,7 @@ export const transfer = async (
   try {
     await pgClient.query("BEGIN");
 
-    const { rows : receiverRows } = await pgClient.query(
+    const { rows: receiverRows } = await pgClient.query(
       "SELECT acc_id , user_id FROM accounts WHERE rib = $1",
       [receiverRib],
     );
@@ -201,10 +192,7 @@ export const transfer = async (
     } catch (rollbackError) {
       console.error("Rollback failed:", rollbackError);
     }
-    if (err instanceof AppError) {
-      throw err;
-    }
-    throw new AppError(500, "Transfer transaction failed");
+    throw err;
   } finally {
     pgClient.release();
   }
