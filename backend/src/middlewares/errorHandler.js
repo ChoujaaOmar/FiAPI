@@ -6,7 +6,7 @@ export const errorHandler = (err, req, res, next) => {
   }
   const statusCode = err.statusCode || 500;
 
-  console.error(`error: ${err.message}\n ${err.stack}`);
+  console.error(`error: ${err.message}\n ${err.stack}  ${err.code}`);
   return res.status(statusCode).json({
     error: {
       success: false,
@@ -16,5 +16,3 @@ export const errorHandler = (err, req, res, next) => {
     },
   });
 };
-
-
